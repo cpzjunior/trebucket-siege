@@ -34,6 +34,7 @@
   "capture.videoSaved": "Video gespeichert",
   "capture.ffmpegMissing": "ffmpeg nicht gefunden: zum Aufnehmen installieren",
   "capture.failed": "Aufnahme fehlgeschlagen",
+  "saves.temporary": "Spielstände liegen in einem temporären Ordner und können verloren gehen",
   "menu.subtitle": "Ballistischer Krieg in Bewegung",
   "menu.campaign": "Feldzug",
   "menu.quickBattle": "Schnelles Gefecht",

@@ -18,11 +18,11 @@ The player commands 1 to 3 mobile trebuchets in real time (move, aim, hold to ch
 * Structures: grid with two rules, repeated until stable: path to the ground (0-1 BFS, `MaxOverhang` 2) and balance per row (center of mass over the feet, at most `MaxLoad` 9 blocks per foot); keep and walls are separate structures; loose blocks become `FallingBlock`s that break on landing; loose blocks never stack.
 * Outcome: victory needs the leader (`Core/Units/Leader.cs`) without armor, zero archers and zero rivals; the keep falling (35% of its blocks or less) only publishes `KeepFell`; defeat by losing all machines or by deadline.
 * Determinism: one seeded `Random` per `Battle`; same seed and commands give the same `BattleResult`.
-* Saves in the application data folder `TrebucketSiege`: settings.json, campaign.json (list of best times), sanitized on load.
+* Saves in the folder chosen by `SaveFolder.Find` (application data, else home, else temporary with an on-screen warning): settings.json, campaign.json (list of best times), sanitized on load.
 * Texts: `src/TrebucketSiege/Content/Lang/{en,pt-BR,es,it,de}.json`; tests enforce equal keys, enum-derived keys, equal placeholders and Latin-1.
 * Debug builds: F9 wins, F10 loses. All builds: F2 screenshot, F3 video (ffmpeg on the PATH), F11 fullscreen.
 * Media: in-game captures, English UI, Debug build. Images `docs/media/images/*.png` (1280x720; `video-*.png` are stills of the videos). Videos `docs/media/videos/*.mp4` (H.264, 1280x720, 60 fps, no audio track): video-20261224-234417 River Fort I, video-20261224-234533 Hill Castle I, video-20261224-234958 Windy Pass I. Shown in the README and in chapters 2 and 4.
-* Release: `scripts/publish.ps1` (PowerShell 7). License: MIT. Contribution rules: `CONTRIBUTING.ai.md`.
+* Release: `scripts/publish.ps1` (PowerShell 7.4+), one self-contained package per runtime (Windows `.zip`, Linux and macOS `.tar.gz`, each x64 and ARM64); tag `v<version>`. License: MIT. Contribution rules: `CONTRIBUTING.ai.md`.
 * Human docs exist in en and pt-BR (`README.pt-BR.md`).
 
 ## Content Index

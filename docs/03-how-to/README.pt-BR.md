@@ -97,7 +97,22 @@ Os vídeos não têm som, porque o MonoGame não expõe o áudio mixado; para um
 
 ## Publicar uma versão
 
-1. Mude `<Version>` em `TrebucketSiege.csproj` e `GameInfo.Version` para o mesmo número.
-2. Rode `./scripts/publish.ps1` no PowerShell 7. Ele confere as versões, roda os testes, publica para
-   `win-x64` e `linux-x64`, compacta cada build e mostra o SHA-256.
-3. Anexe os zips de `artifacts/release/<versão>/` à release no GitHub.
+`scripts/publish.ps1` gera os pacotes que os jogadores baixam. Ele roda no PowerShell 7.4+
+(Windows, Linux ou macOS):
+
+1. Mude a versão em **dois** lugares: `<Version>` no `TrebucketSiege.csproj` e
+   `GameInfo.Version` (mostrada no menu). O script para se os dois não baterem.
+2. Rode `./scripts/publish.ps1` na raiz do repositório. Ele roda os testes, publica um build
+   Release autocontido por sistema (o jogador não precisa do .NET) e empacota cada um em
+   `artifacts/release/<versão>/`.
+3. Crie a tag `v<versão>` (por exemplo `v1.1.0`) no GitHub e anexe os pacotes na release.
+
+O padrão são todos os sistemas desktop que o MonoGame suporta: Windows, Linux e macOS, cada um
+em x64 e ARM64. Escolha menos com `-Runtimes win-x64, linux-x64`. Builds Release não têm as
+teclas de debug (F9/F10). Os pacotes de Windows são `.zip`; os de Linux e macOS são `.tar.gz`,
+que guarda a permissão de executar o jogo. O build de macOS não é notarizado pela Apple, então
+na primeira abertura o jogador precisa autorizá-lo nos ajustes de privacidade e segurança do
+sistema.
+
+O script vem da skill e encontra sozinho o projeto, o nome e a versão. As opções `-Web` e
+`-Android` exigem um projeto para a plataforma, que este jogo ainda não tem.

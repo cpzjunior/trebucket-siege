@@ -97,7 +97,22 @@ sound use [OBS Studio](https://obsproject.com). The code is in `Rendering/FrameC
 
 ## Publish a release
 
-1. Change `<Version>` in `TrebucketSiege.csproj` and `GameInfo.Version` to the same number.
-2. Run `./scripts/publish.ps1` in PowerShell 7. It checks the versions, runs the tests, publishes
-   for `win-x64` and `linux-x64`, zips each build and prints its SHA-256.
-3. Attach the zips in `artifacts/release/<version>/` to the GitHub release.
+`scripts/publish.ps1` builds the packages players download. It runs on PowerShell 7.4+
+(Windows, Linux or macOS):
+
+1. Change the version in **two** places: `<Version>` in `TrebucketSiege.csproj` and
+   `GameInfo.Version` (shown on the menu). The script stops if they disagree.
+2. Run `./scripts/publish.ps1` from the repository root. It runs the tests, publishes a
+   self-contained Release build per system (players do not need .NET) and packs each one into
+   `artifacts/release/<version>/`.
+3. Create the `v<version>` tag (for example `v1.1.0`) on GitHub and attach the packages to the release.
+
+The default is every desktop system MonoGame supports: Windows, Linux and macOS, each for x64
+and ARM64. Choose fewer with `-Runtimes win-x64, linux-x64`. Release builds do not include the
+debug keys (F9/F10). Windows packages are `.zip`; Linux and macOS ones are `.tar.gz`, which
+keeps the permission to run the game. The macOS build is not notarized by Apple, so on the
+first launch the player has to allow it in the system's privacy and security settings.
+
+The script comes from the skill and finds the project, the name and the version by itself. Its
+`-Web` and `-Android` switches need a project for that platform, which this game does not have
+yet.

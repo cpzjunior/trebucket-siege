@@ -10,4 +10,4 @@ Events (`Core/Events/BattleEvents.cs`): BattleStarted, StoneFired, StoneLanded, 
 
 Data: `BattleRules` (record), `BattleCatalog.All` (ten `BattleDefinition`s), `Difficulties.Apply` (`with`). Quick battles use the second battle of each fortress.
 
-Coordinates: Core Y up; `SiegeCamera` is the only converter. Determinism: seeded `Random`, `Wind.At(time)` pure. Persistence: `JsonFileStore<T>` with `Sanitize`; missing or broken files give defaults.
+Coordinates: Core Y up; `SiegeCamera` is the only converter. Determinism: seeded `Random`, `Wind.At(time)` pure. Persistence: `JsonFileStore<T>` with `Sanitize`; missing or broken files give defaults; `SaveFolder.Find` picks the first writable folder (application data, home, temporary with the `saves.temporary` warning).

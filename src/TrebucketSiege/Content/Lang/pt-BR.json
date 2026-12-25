@@ -34,6 +34,7 @@
   "capture.videoSaved": "Vídeo salvo",
   "capture.ffmpegMissing": "ffmpeg não encontrado: instale para gravar",
   "capture.failed": "Falha na captura",
+  "saves.temporary": "Os saves estão em uma pasta temporária e podem se perder",
   "menu.subtitle": "Guerra Balística em Movimento",
   "menu.campaign": "Campanha",
   "menu.quickBattle": "Batalha rápida",

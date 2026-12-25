@@ -10,4 +10,4 @@
 * Difficulty: numbers in `BattleCatalog` / `BattleRules`; verify with `BalanceTests` and `Simulation.WinRate`.
 * Sound: `SoundCue` + recipe in `AudioService`; play from an event handler in a scene.
 * Capture: F2 PNG to Pictures/Trebucket Siege, F3 silent MP4 to Videos/Trebucket Siege through ffmpeg; code in `Rendering/FrameCapture.cs`; feedback is drawn outside the frame.
-* Release: equal `<Version>` and `GameInfo.Version`, then `scripts/publish.ps1` (PowerShell 7).
+* Release: equal `<Version>` and `GameInfo.Version`, then `scripts/publish.ps1` (PowerShell 7.4+, copied unchanged from the skill); packages in `artifacts/release/<version>/`; tag `v<version>`.

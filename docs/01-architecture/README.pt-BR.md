@@ -83,3 +83,6 @@ balanceamento por simulação ([capítulo 4](../04-campaign/README.pt-BR.md)).
 Windows, `~/.config/TrebucketSiege` no Linux). Cada objeto corrige valores impossíveis depois de carregar
 (`Sanitize`), então um arquivo estragado nunca impede o jogo de abrir. A campanha é só uma lista de
 melhores tempos: o tamanho dela diz quantas batalhas foram vencidas.
+
+Se a pasta de dados não existir ou não aceitar gravação, `SaveFolder` tenta a pasta do usuário e depois
+uma temporária, e nesse último caso o jogo mostra um aviso.

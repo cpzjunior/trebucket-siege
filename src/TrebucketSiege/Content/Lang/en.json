@@ -34,6 +34,7 @@
   "capture.videoSaved": "Video saved",
   "capture.ffmpegMissing": "ffmpeg not found: install it to record",
   "capture.failed": "Capture failed",
+  "saves.temporary": "Saves are in a temporary folder and may be lost",
   "menu.subtitle": "Ballistic Warfare in Motion",
   "menu.campaign": "Campaign",
   "menu.quickBattle": "Quick battle",

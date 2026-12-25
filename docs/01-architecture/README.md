@@ -84,3 +84,6 @@ by simulation possible ([chapter 4](../04-campaign/README.md)).
 (`%APPDATA%\TrebucketSiege` on Windows, `~/.config/TrebucketSiege` on Linux). Each object fixes
 impossible values after loading (`Sanitize`), so a broken file never stops the game. The campaign
 is only a list of best times: its length tells how many battles were won.
+
+If the application data folder is missing or read-only, `SaveFolder` tries the home folder and then a
+temporary one, and in that last case the game shows a warning.
