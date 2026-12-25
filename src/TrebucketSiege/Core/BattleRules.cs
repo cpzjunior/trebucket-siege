@@ -45,6 +45,12 @@ public sealed record BattleRules
     /// <summary>Damage of a direct hit from a rival trebuchet.</summary>
     public float RivalDamage { get; init; } = 26f;
 
+    /// <summary>Hits that the enemy leader takes before he is defeated.</summary>
+    public int LeaderArmor { get; init; } = 3;
+
+    /// <summary>How long before the impact the leader runs from a stone. Zero: he never does.</summary>
+    public float LeaderDodgeSeconds { get; init; } = 0.45f;
+
     /// <summary>Strongest wind, as a horizontal acceleration in units/s².</summary>
     public float WindStrength { get; init; }
 }

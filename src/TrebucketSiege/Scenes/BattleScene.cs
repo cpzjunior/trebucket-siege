@@ -54,6 +54,7 @@ public sealed class BattleScene : Scene
     private float _overElapsed;
     private float _watchImpact;
     private bool _shieldWasUp;
+    private bool _wasCharging;
     private int _lastSelected;
 
     /// <summary>Creates the battle described by the setup.</summary>
@@ -65,7 +66,7 @@ public sealed class BattleScene : Scene
         _setup = setup;
         _battle = new Battle(setup.Battle, setup.Rules, setup.Seed, _events);
         _palette = FortressPalette.Of(setup.Battle.Fortress);
-        _hud = new BattleHud(services.Localizer);
+        _hud = new BattleHud(services.Localizer, setup.Battle.Fortress);
         _pauseMenu = new Menu { Top = 320f, OnBack = Resume }
             .Add(new ButtonItem(() => Text.Get("pause.resume"), Resume))
             .Add(new ButtonItem(() => Text.Get("pause.options"), () => Services.Scenes.Switch(new OptionsScene(Services, this))))
@@ -100,6 +101,7 @@ public sealed class BattleScene : Scene
         On<MachineLost>(OnMachineLost);
         On<EnemyDefeated>(OnEnemyDefeated);
         On<KeepFell>(_ => OnKeepFell());
+        On<LeaderHit>(OnLeaderHit);
         On<BattleEnded>(ended => Play(ended.Result.IsVictory ? SoundCue.Victory : SoundCue.Defeat));
     }
 
@@ -127,6 +129,9 @@ public sealed class BattleScene : Scene
         if (Input.Pause && _battle.Phase != BattlePhase.Over)
         {
             _paused = true;
+
+            // Releasing the button inside the menu would otherwise fire on the way back.
+            _battle.Selected.CancelCharge();
             _pauseMenu.Select(0);
             Play(SoundCue.MenuBack);
             return;
@@ -135,6 +140,12 @@ public sealed class BattleScene : Scene
         if (GameInfo.IsDebugBuild && _battle.Phase != BattlePhase.Over && (Input.DebugForceWin || Input.DebugForceLoss))
         {
             _battle.ForceEnd(Input.DebugForceWin);
+        }
+
+        if (!Input.WindowIsActive)
+        {
+            // In the background every button counts as released, and releasing the charge fires.
+            _battle.Selected.CancelCharge();
         }
 
         _battle.Update(dt, _controller.GetCommand(_battle, dt));
@@ -167,7 +178,7 @@ public sealed class BattleScene : Scene
             DrawMachine(renderer, rival, MachineArt.EnemyBanner);
         }
 
-        BattleArt.DrawFortress(renderer, _palette, _camera, _battle.Fortress, _time);
+        BattleArt.DrawFortress(renderer, _palette, _camera, _battle.Fortress);
         BattleArt.DrawGround(renderer, _palette, _camera, _battle.Terrain, _setup.Battle.Fortress, _time);
         _effects.DrawRubble(renderer, _camera);
 
@@ -176,6 +187,7 @@ public sealed class BattleScene : Scene
             BattleArt.DrawArcher(renderer, _camera.ToScreen(archer.Position), archer.ReloadRemaining < 0.6f);
         }
 
+        DrawLeader(renderer);
         DrawRivalMarks(renderer);
         for (var i = 0; i < _battle.Machines.Count; i++)
         {
@@ -259,8 +271,18 @@ public sealed class BattleScene : Scene
         {
             _lastSelected = _battle.SelectedIndex;
             _shieldWasUp = _battle.Selected.ShieldUp;
+            _wasCharging = false;
             Services.Audio.Play(SoundCue.SelectMachine);
         }
+
+        // A charge that ended without a shot or a shield was canceled by the player.
+        var machine = _battle.Selected;
+        if (_wasCharging && !machine.IsCharging && machine.ReloadRemaining <= 0f && machine.ShieldUp == _shieldWasUp && !machine.IsSabotaged)
+        {
+            Services.Audio.Play(SoundCue.MenuBack);
+        }
+
+        _wasCharging = machine.IsCharging;
 
         if (_battle.Selected.ShieldUp != _shieldWasUp)
         {
@@ -362,11 +384,41 @@ public sealed class BattleScene : Scene
         }
     }
 
-    /// <summary>The moment the whole battle is about.</summary>
+    /// <summary>Tells how much armor the leader has left; his defeat has its own message.</summary>
+    private void OnLeaderHit(LeaderHit hit)
+    {
+        Play(SoundCue.ShieldHit);
+        _effects.Dust(hit.Position, new Color(200, 190, 170), 5);
+        if (hit.ArmorLeft > 0)
+        {
+            var text = Text.Format("battle.leaderHit", hit.ArmorLeft, _battle.Leader.MaxArmor);
+            _effects.AddText(hit.Position + new NVector2(0f, 45f), text, Services.Renderer.Theme.Accent, 0.75f);
+        }
+    }
+
+    /// <summary>The loudest moment of a battle, even if the leader gets up again.</summary>
     private void OnKeepFell()
     {
         Play(SoundCue.KeepFell);
         _effects.Shake(18f);
+    }
+
+    /// <summary>The leader, with a mark over his head while he must still be defeated.</summary>
+    private void DrawLeader(Renderer renderer)
+    {
+        var leader = _battle.Leader;
+        var feet = _camera.ToScreen(leader.Position);
+        BattleArt.DrawLeader(renderer, feet, leader, _setup.Battle.Fortress, _time);
+        if (!leader.IsAlive || _battle.Phase == BattlePhase.Over)
+        {
+            return;
+        }
+
+        var bounce = MathF.Sin(_time * 4f) * 3f;
+        for (var i = 0; i < 8; i++)
+        {
+            renderer.FillRect(feet.X - 8f + i, feet.Y - 68f + bounce + i, 16f - i * 2f, 1.5f, MachineArt.EnemyBanner);
+        }
     }
 
     /// <summary>A working machine, or its wreck.</summary>
@@ -496,12 +548,22 @@ public sealed class BattleScene : Scene
         {
             ScreenDrawing.DrawShadowedText(renderer, renderer.TitleFont, Text.Get($"outcome.{result.Outcome}"), new Vector2(640f, 200f), result.IsVictory ? theme.Good : theme.Bad, 1f);
         }
-        else if (_battle.Fortress.KeepHasFallen)
+        else if (_battle.Leader.IsAlive && _battle.Fortress.KeepHasFallen)
+        {
+            ScreenDrawing.DrawShadowedText(renderer, renderer.UiFont, Text.Get("battle.leaderLeft"), new Vector2(640f, 112f), theme.Accent, 0.8f);
+        }
+        else if (!_battle.Leader.IsAlive)
         {
             ScreenDrawing.DrawShadowedText(renderer, renderer.UiFont, Text.Get("battle.finishGarrison"), new Vector2(640f, 112f), theme.Accent, 0.8f);
         }
 
-        if (_battle.Phase == BattlePhase.Fighting && _battle.Time < HelpSeconds)
+        if (_battle.Phase == BattlePhase.Fighting && _battle.Selected.IsCharging)
+        {
+            // Shown exactly when it is useful, right above the power bar.
+            renderer.FillRect(280f, 626f, 720f, 24f, theme.Panel * 0.8f);
+            renderer.DrawText(renderer.UiFont, Text.Get(CancelHelpKey(Services.Settings.Control)), new Vector2(640f, 628f), theme.Accent, TextAlign.Center, 0.6f);
+        }
+        else if (_battle.Phase == BattlePhase.Fighting && _battle.Time < HelpSeconds)
         {
             renderer.FillRect(0f, 626f, renderer.Width, 24f, theme.Panel * 0.7f);
             renderer.DrawText(renderer.UiFont, Text.Get(ControlHelpKey(Services.Settings.Control)), new Vector2(640f, 628f), theme.Text, TextAlign.Center, 0.6f);
@@ -516,6 +578,10 @@ public sealed class BattleScene : Scene
     /// <summary>Translation key of the help for a control scheme.</summary>
     /// <param name="scheme">The device in use.</param>
     internal static string ControlHelpKey(ControlScheme scheme) => $"control.help.{scheme.ToString().ToLowerInvariant()}";
+
+    /// <summary>Translation key that tells how to cancel a charge with a control scheme.</summary>
+    /// <param name="scheme">The device in use.</param>
+    internal static string CancelHelpKey(ControlScheme scheme) => $"control.cancel.{scheme.ToString().ToLowerInvariant()}";
 
     /// <summary>Leaves the pause menu.</summary>
     private void Resume() => _paused = false;

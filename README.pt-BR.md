@@ -4,8 +4,8 @@
 # Trebucket Siege: Ballistic Warfare in Motion
 
 Um jogo de ação e cerco feito com MonoGame (C#/.NET). Você é o chefe dos engenheiros de um rei
-ambicioso: mova seus trabucos, calcule o tiro, derrube a torre principal e sobreviva aos
-arqueiros, cavaleiros e trabucos rivais que respondem.
+ambicioso: mova seus trabucos, calcule o tiro, derrote o líder na torre principal e
+sobreviva aos arqueiros, cavaleiros e trabucos rivais que respondem.
 
 Este é um **jogo didático**, criado com a skill
 [create-didactic-monogame](https://github.com/cpzjunior/skills/tree/main/game-development/create-didactic-monogame):
@@ -18,8 +18,10 @@ foi feito assim.
   no lugar, então cada pedra é um pequeno risco.
 - **Balística de verdade:** velocidade, ângulo, gravidade e vento. A guia de mira mostra só o
   início do caminho, e uma marca branca lembra a força do último tiro.
-- **Muros que caem:** os blocos se sustentam. Quebre a base e o que está em cima desaba, ferindo o
-  que estiver embaixo.
+- **Muros que caem:** os muros precisam de equilíbrio e de uma base forte. Quebre-a e o que está em
+  cima tomba, ferindo o que estiver embaixo.
+- **Um líder em fuga:** cada fortaleza tem o seu, de um guarda a um falso rei. Ele patrulha a torre,
+  corre das pedras e cai com ela.
 - **Um inimigo que responde:** arqueiros atiram das muralhas, cavaleiros saem para sabotar e
   trabucos rivais marcam o alvo antes de atirar.
 - **Escudos:** um escudo erguido absorve golpes e repele cavaleiros, mas se desgasta e prende você
@@ -30,6 +32,19 @@ foi feito assim.
 - **Opções:** 5 idiomas (English, Português, Español, Italiano, Deutsch); três volumes; teclado,
   mouse ou gamepad; tela cheia; 4 temas de cores; efeitos de movimento ligados ou não.
 - **Sem arquivos de arte ou som:** tudo é desenhado com formas e sintetizado no código.
+
+## Vídeos
+
+Clique em uma imagem para abrir o vídeo. Os vídeos não têm som: o MonoGame não expõe o áudio mixado, então
+o gravador do jogo (F3) captura só a imagem.
+
+<table>
+<tr>
+<td align="center"><a href="docs/media/videos/video-20261224-234417.mp4"><img src="docs/media/images/video-river-fort.png" alt="Forte do Rio I: um cavaleiro e o capitão (0:34)"></a><br><sub>▶ Forte do Rio I: um cavaleiro e o capitão (0:34)</sub></td>
+<td align="center"><a href="docs/media/videos/video-20261224-234533.mp4"><img src="docs/media/images/video-hill-castle.png" alt="Castelo da Colina I: o duque se rende (1:13)"></a><br><sub>▶ Castelo da Colina I: o duque se rende (1:13)</sub></td>
+<td align="center"><a href="docs/media/videos/video-20261224-234958.mp4"><img src="docs/media/images/video-windy-pass.png" alt="Passo dos Ventos I: vento e um trabuco rival (1:06)"></a><br><sub>▶ Passo dos Ventos I: vento e um trabuco rival (1:06)</sub></td>
+</tr>
+</table>
 
 ## Imagens
 
@@ -70,6 +85,7 @@ compila as fontes.
 | Mover | A/D ou ←/→ | A/D | Analógico esquerdo ou direcional |
 | Mirar | W/S ou ↑/↓ | Ponteiro | Analógico direito ou direcional |
 | Carregar (segurar) e atirar (soltar) | Espaço | Botão esquerdo | A ou RT |
+| Cancelar a carga | Q | Botão direito durante a carga | B |
 | Escudo | E ou Shift | Botão direito | X |
 | Próximo trabuco | Tab, ou 1 a 3 | Roda | RB, LB ou Y |
 | Pausa | Esc | Esc | Start |
@@ -77,11 +93,11 @@ compila as fontes.
 | Captura de tela | F2 | — | — |
 | Gravar vídeo (precisa do ffmpeg) | F3 | — | — |
 
-O teclado é o padrão; mude em **Opções**. Para vencer, derrube a **torre avermelhada** e elimine os
-arqueiros e trabucos rivais. Você perde se todos os trabucos forem destruídos ou se a paciência do
+O teclado é o padrão; mude em **Opções**. Para vencer, derrote o **líder** na torre
+avermelhada (acerte-o, ou derrube a torre embaixo dele) e elimine os arqueiros e trabucos rivais. Você perde se todos os trabucos forem destruídos ou se a paciência do
 rei acabar.
 
-Dicas: corrija a partir da marca branca ("um pouco mais que da última vez"); atire com uma máquina
+Dicas: corrija a partir da marca branca ("um pouco mais que da última vez"); exagerou na força? cancele e fique com a pedra; atire com uma máquina
 enquanto a outra recarrega; erga o escudo quando um cavaleiro estiver perto; quando o chão ficar
 vermelho, saia.
 

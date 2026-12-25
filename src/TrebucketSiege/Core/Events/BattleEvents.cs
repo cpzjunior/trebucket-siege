@@ -13,6 +13,9 @@ public enum EnemyKind
 
     /// <summary>A rival trebuchet.</summary>
     Rival,
+
+    /// <summary>The leader on the main tower.</summary>
+    Leader,
 }
 
 /// <summary>The fight begins.</summary>
@@ -77,7 +80,12 @@ public sealed record MachineLost(int Index, Vector2 Position);
 /// <param name="Position">Where.</param>
 public sealed record EnemyDefeated(EnemyKind Kind, Vector2 Position);
 
-/// <summary>The main tower fell.</summary>
+/// <summary>The enemy leader lost armor.</summary>
+/// <param name="Position">Where.</param>
+/// <param name="ArmorLeft">Points he still has.</param>
+public sealed record LeaderHit(Vector2 Position, int ArmorLeft);
+
+/// <summary>Most of the main tower fell. Spectacular, but the battle goes on while the leader stands.</summary>
 public sealed record KeepFell;
 
 /// <summary>The battle ended.</summary>

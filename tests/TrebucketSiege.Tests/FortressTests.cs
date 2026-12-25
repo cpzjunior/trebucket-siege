@@ -27,9 +27,9 @@ public class FortressTests
     }
 
     [Fact]
-    public void A_neighbor_column_holds_an_undermined_one()
+    public void A_tower_survives_the_loss_of_one_base_block()
     {
-        var fortress = Build("ss", "ss");
+        var fortress = Build("SSS", "SSS", "SSS", "SSS", "SSS");
 
         Break(fortress, 0, 0);
 
@@ -37,20 +37,75 @@ public class FortressTests
     }
 
     [Fact]
+    public void A_tower_tips_towards_the_side_without_base()
+    {
+        var fortress = Build("SSS", "SSS", "SSS");
+
+        Break(fortress, 0, 0);
+        Break(fortress, 1, 0);
+        var loose = fortress.DetachUnsupported(Vector2.Zero);
+
+        Assert.Equal(6, loose.Count);
+        Assert.All(loose, block => Assert.True(block.Velocity.X < 0f && block.Spin < 0f));
+        Assert.Same(fortress.At(2, 0), Assert.Single(fortress.Blocks));
+    }
+
+    [Fact]
+    public void A_balanced_tower_still_crushes_a_base_that_is_too_small()
+    {
+        // Three rows weigh 9 on the middle block, which is the limit; four weigh 12.
+        var light = Build("SSS", "SSS", "SSS", ".S.");
+        var heavy = Build("SSS", "SSS", "SSS", "SSS", ".S.");
+
+        Assert.Empty(light.DetachUnsupported(Vector2.Zero));
+        Assert.Equal(12, heavy.DetachUnsupported(Vector2.Zero).Count);
+    }
+
+    [Fact]
+    public void Walls_do_not_hold_the_main_tower()
+    {
+        var fortress = Build("sSSs", "sSSs", "sSSs");
+
+        Break(fortress, 1, 0);
+        Break(fortress, 2, 0);
+        fortress.DetachUnsupported(Vector2.Zero);
+
+        Assert.True(fortress.KeepHasFallen);
+        Assert.Equal(6, fortress.Blocks.Count());
+    }
+
+    [Fact]
+    public void No_tower_of_the_campaign_stands_without_its_base()
+    {
+        foreach (var battle in BattleCatalog.All)
+        {
+            var fortress = FortressLayout.Parse(battle.Map, battle.Terrain).Fortress;
+            foreach (var block in fortress.Blocks.Where(block => block.IsKeep && block.Row == 0).ToList())
+            {
+                fortress.Damage(block, 10_000f);
+            }
+
+            fortress.DetachUnsupported(Vector2.Zero);
+
+            Assert.True(fortress.KeepRatio == 0f, battle.Id);
+        }
+    }
+
+    [Fact]
     public void Blocks_hang_only_up_to_the_overhang_limit()
     {
-        // The base holds the first column; the fourth block is three steps away from it.
-        var fortress = Build("ssss", "s...");
+        // Balanced over the middle column; the two ends are three steps away from it.
+        var fortress = Build("sssssss", "...s...");
 
         var loose = fortress.DetachUnsupported(Vector2.Zero);
 
-        Assert.Equal(new[] { 3 }, loose.Select(block => block.Source.Column));
+        Assert.Equal(new[] { 0, 6 }, loose.Select(block => block.Source.Column));
     }
 
     [Fact]
     public void Falling_blocks_land_on_what_is_below()
     {
-        var fortress = Build("ssss", "s...", "s..s");
+        var fortress = Build("sssssss", "...s...", "...s..s");
         fortress.DetachUnsupported(Vector2.Zero);
 
         Block? landing = null;
@@ -58,12 +113,12 @@ public class FortressTests
         {
             foreach (var crash in fortress.UpdateFalling(Terrain.Flat, 1f / 60f))
             {
-                landing = crash.Landing;
+                landing ??= crash.Landing;
             }
         }
 
         Assert.Empty(fortress.Falling);
-        Assert.Same(fortress.At(3, 0), landing);
+        Assert.Same(fortress.At(6, 0), landing);
     }
 
     [Fact]

@@ -50,7 +50,7 @@ new BattleDefinition(FortressId.HillCastle, 3, Terrain.Hill(120f),
 | Symbol | Meaning |
 |---|---|
 | `w`, `s` | Wooden or stone block |
-| `W`, `S` | The same, as part of the main tower |
+| `W`, `S` | The same, as part of the main tower, where the leader walks |
 | `a` | Archer, standing on the block below |
 | `r` | Center of a rival trebuchet (bottom line only) |
 | `.` | Empty |
@@ -63,7 +63,8 @@ two battles per fortress: update it, and `BattleText.Name`, if you add a third.
 
 1. Add a value to `FortressId` and its battles to `BattleCatalog`.
 2. Give it colors in `Rendering/FortressPalette.cs`.
-3. Translate `fortress.{Name}`, `fortress.{Name}.help` and its briefings.
+3. Give its leader clothes and a hat in `BattleArt.DrawLeader` and `DrawHeadgear`.
+4. Translate `fortress.{Name}`, `fortress.{Name}.help`, `leader.{Name}` and its briefings.
 
 ## Add a material
 

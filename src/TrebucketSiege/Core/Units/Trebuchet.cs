@@ -8,7 +8,7 @@ namespace TrebucketSiege.Core.Units;
 /// <param name="AimAngle">Elevation to turn to, in degrees, or null to keep the current one.</param>
 /// <param name="Charge">True while the counterweight is being raised. Releasing it fires.</param>
 /// <param name="ToggleShield">True on the step the shield must go up or down.</param>
-/// <param name="CancelCharge">True to lower the counterweight without firing.</param>
+/// <param name="CancelCharge">True to lower the counterweight without firing. A new charge needs a new press.</param>
 public readonly record struct MachineCommand(
     float Move = 0f,
     float? AimAngle = null,
@@ -68,6 +68,8 @@ public sealed class Trebuchet
 
     /// <summary>A shield weaker than this cannot be raised.</summary>
     public const float MinShieldToRaise = 15f;
+
+    private bool _mustRelease;
 
     /// <summary>Creates a machine at rest.</summary>
     /// <param name="x">World X of its center.</param>
@@ -157,6 +159,11 @@ public sealed class Trebuchet
             return null;
         }
 
+        if (!command.Charge)
+        {
+            _mustRelease = false;
+        }
+
         ReloadRemaining = MathF.Max(0f, ReloadRemaining - seconds);
         if (!ShieldUp)
         {
@@ -172,12 +179,12 @@ public sealed class Trebuchet
         if (command.ToggleShield && (ShieldUp || Shield >= MinShieldToRaise))
         {
             ShieldUp = !ShieldUp;
-            StopCharging();
+            CancelIfCharging();
         }
 
         if (command.CancelCharge)
         {
-            StopCharging();
+            CancelIfCharging();
         }
 
         if (command.AimAngle is { } wanted)
@@ -203,7 +210,7 @@ public sealed class Trebuchet
             {
                 Charge = MathF.Min(1f, Charge + seconds / ChargeSeconds);
             }
-            else if (IsReady)
+            else if (IsReady && !_mustRelease)
             {
                 IsCharging = true;
                 Charge = 0f;
@@ -241,11 +248,30 @@ public sealed class Trebuchet
     public void Sabotage(float seconds)
     {
         SabotageRemaining = MathF.Max(SabotageRemaining, seconds);
+        CancelIfCharging();
+    }
+
+    /// <summary>
+    /// Lowers the counterweight without shooting, keeping the stone. The button is probably still
+    /// down, so it must be released before the next charge; otherwise a new one would start at once.
+    /// </summary>
+    public void CancelCharge()
+    {
+        _mustRelease = true;
         StopCharging();
     }
 
-    /// <summary>Lowers the counterweight without shooting.</summary>
-    internal void StopCharging()
+    /// <summary>Cancels only a charge in progress, so a button held while switching machines still works.</summary>
+    private void CancelIfCharging()
+    {
+        if (IsCharging)
+        {
+            CancelCharge();
+        }
+    }
+
+    /// <summary>Puts the counterweight down.</summary>
+    private void StopCharging()
     {
         IsCharging = false;
         Charge = 0f;

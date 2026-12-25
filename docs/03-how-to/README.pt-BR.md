@@ -51,7 +51,7 @@ new BattleDefinition(FortressId.HillCastle, 3, Terrain.Hill(120f),
 | Símbolo | Significado |
 |---|---|
 | `w`, `s` | Bloco de madeira ou de pedra |
-| `W`, `S` | O mesmo, como parte da torre principal |
+| `W`, `S` | O mesmo, como parte da torre principal, onde o líder anda |
 | `a` | Arqueiro, em pé sobre o bloco de baixo |
 | `r` | Centro de um trabuco rival (só na última linha) |
 | `.` | Vazio |
@@ -64,7 +64,8 @@ fortaleza: atualize-o, e também `BattleText.Name`, se criar uma terceira.
 
 1. Adicione um valor a `FortressId` e suas batalhas a `BattleCatalog`.
 2. Dê cores a ela em `Rendering/FortressPalette.cs`.
-3. Traduza `fortress.{Nome}`, `fortress.{Nome}.help` e as falas do rei.
+3. Dê roupa e chapéu ao líder em `BattleArt.DrawLeader` e `DrawHeadgear`.
+4. Traduza `fortress.{Nome}`, `fortress.{Nome}.help`, `leader.{Nome}` e as falas do rei.
 
 ## Adicionar um material
 

@@ -98,7 +98,8 @@ public sealed class FallingBlock
 
 /// <summary>
 /// The enemy walls: a grid of blocks that must hold each other up. It answers the only question
-/// this game asks of structural engineering: "is there still a path from this block to the ground?"
+/// this game asks of structural engineering: "can this still stand?" The main tower and the walls
+/// are separate buildings: they touch, but do not hold each other.
 /// </summary>
 /// <remarks>
 /// A real rigid-body engine would simulate contacts between every pair of blocks, and tall
@@ -116,8 +117,18 @@ public sealed class Fortress
     /// </summary>
     public const int MaxOverhang = 2;
 
+    /// <summary>
+    /// How many blocks each block below can carry. It lets every tower survive the loss of some of
+    /// its base, but not of most of it.
+    /// </summary>
+    public const int MaxLoad = 9;
+
     /// <summary>The keep falls when this share of its blocks (or less) is still standing.</summary>
     public const float KeepFallRatio = 0.35f;
+
+    private const float TipSpeed = 25f;
+    private const float TipSpeedPerRow = 16f;
+    private const float TipSpin = 0.8f;
 
     private readonly Block?[,] _cells;
     private readonly List<FallingBlock> _falling = new();
@@ -241,29 +252,23 @@ public sealed class Fortress
     }
 
     /// <summary>
-    /// Finds every block that no longer reaches the ground and turns it into a falling block.
-    /// Call it after removing blocks.
+    /// Finds everything that cannot stand any more and turns it into falling blocks. Call it
+    /// after removing blocks.
     /// </summary>
     /// <param name="push">Velocity given to the falling blocks (part of the momentum of the hit).</param>
     /// <returns>The blocks that came loose.</returns>
     public IReadOnlyList<FallingBlock> DetachUnsupported(Vector2 push)
     {
-        var overhang = ComputeOverhang();
         var loose = new List<FallingBlock>();
-        foreach (var block in Blocks.ToList())
+        int before;
+        do
         {
-            if (overhang[block.Column, block.Row] <= MaxOverhang)
-            {
-                continue;
-            }
-
-            _cells[block.Column, block.Row] = null;
-
-            // Higher blocks are pushed farther, so a falling tower leans instead of dropping straight.
-            var lean = 0.3f + block.Row * 0.12f;
-            var spin = push.X * 0.012f * (block.Column % 2 == 0 ? 1f : 0.6f);
-            loose.Add(new FallingBlock(block, CenterOf(block.Column, block.Row), push * lean, spin));
+            // Each fall may leave something else without support, so repeat until nothing changes.
+            before = loose.Count;
+            DetachHanging(push, loose);
+            DetachUnbalanced(push, loose);
         }
+        while (loose.Count > before);
 
         _falling.AddRange(loose);
         return loose;
@@ -297,6 +302,106 @@ public sealed class Fortress
         return crashed;
     }
 
+    /// <summary>First rule: a block needs a short enough path to the ground.</summary>
+    private void DetachHanging(Vector2 push, List<FallingBlock> loose)
+    {
+        var overhang = ComputeOverhang();
+        foreach (var block in Blocks.ToList())
+        {
+            if (overhang[block.Column, block.Row] > MaxOverhang)
+            {
+                Detach(block, push, Vector2.Zero, 0f, loose);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Second rule: whatever stands on a row needs balance and strength there. Cut the fortress
+    /// above each row; every connected part over the cut rests on its feet, the blocks right below
+    /// it. If its center of mass is not above them it tips over, and if they are too few for its
+    /// weight they give way.
+    /// </summary>
+    private void DetachUnbalanced(Vector2 push, List<FallingBlock> loose)
+    {
+        for (var row = 0; row < Rows - 1; row++)
+        {
+            var visited = new HashSet<Block>();
+            for (var column = 0; column < Columns; column++)
+            {
+                if (At(column, row + 1) is not { } start || !visited.Add(start))
+                {
+                    continue;
+                }
+
+                var part = CollectPart(start, row, visited);
+                var feet = part
+                    .Where(block => block.Row == row + 1 && At(block.Column, row) is { } foot && foot.IsKeep == block.IsKeep)
+                    .Select(block => block.Column)
+                    .ToList();
+                if (feet.Count == 0)
+                {
+                    // Nothing below: the first rule takes care of it in the next pass.
+                    continue;
+                }
+
+                // All blocks weigh the same, so the center of mass is an average. Exactly on the
+                // edge counts as falling; the tolerance absorbs the rounding of the average.
+                var center = part.Average(block => block.Column + 0.5f);
+                var tip = center <= feet.Min() + 0.001f ? -1
+                    : center >= feet.Max() + 0.999f ? 1
+                    : 0;
+                if (tip == 0 && part.Count <= MaxLoad * feet.Count)
+                {
+                    continue;
+                }
+
+                foreach (var block in part)
+                {
+                    // Like a falling tree: the higher a block is above the break, the faster it goes.
+                    var speed = tip * (TipSpeed + (block.Row - row) * TipSpeedPerRow);
+                    Detach(block, push, new Vector2(speed, 0f), tip * TipSpin, loose);
+                }
+            }
+        }
+    }
+
+    /// <summary>Every block above a row that is connected to a starting one.</summary>
+    private List<Block> CollectPart(Block start, int row, HashSet<Block> visited)
+    {
+        var part = new List<Block> { start };
+
+        // The list doubles as the queue of the search: it grows while it is being read.
+        for (var i = 0; i < part.Count; i++)
+        {
+            var (column, blockRow) = (part[i].Column, part[i].Row);
+            Add(column - 1, blockRow);
+            Add(column + 1, blockRow);
+            Add(column, blockRow - 1);
+            Add(column, blockRow + 1);
+        }
+
+        return part;
+
+        void Add(int column, int blockRow)
+        {
+            if (blockRow > row && At(column, blockRow) is { } next && next.IsKeep == start.IsKeep && visited.Add(next))
+            {
+                part.Add(next);
+            }
+        }
+    }
+
+    /// <summary>Takes a block out of the grid and sets it in motion.</summary>
+    private void Detach(Block block, Vector2 push, Vector2 tipVelocity, float tipSpin, List<FallingBlock> loose)
+    {
+        _cells[block.Column, block.Row] = null;
+
+        // Higher blocks are pushed farther, so a falling tower leans instead of dropping straight.
+        var lean = 0.3f + block.Row * 0.12f;
+        var spin = push.X * 0.012f * (block.Column % 2 == 0 ? 1f : 0.6f) + tipSpin;
+        loose.Add(new FallingBlock(block, CenterOf(block.Column, block.Row), push * lean + tipVelocity, spin));
+    }
+
     /// <summary>
     /// For every block, the smallest number of sideways steps on a path to the ground. Going up
     /// from a supported block is free; going sideways costs one. It is a breadth-first search
@@ -324,16 +429,17 @@ public sealed class Fortress
         {
             queue.RemoveFirst();
             var (column, row) = first.Value;
-            Visit(column, row + 1, cost[column, row], free: true);
-            Visit(column - 1, row, cost[column, row] + 1, free: false);
-            Visit(column + 1, row, cost[column, row] + 1, free: false);
+            var isKeep = _cells[column, row]!.IsKeep;
+            Visit(column, row + 1, cost[column, row], free: true, isKeep);
+            Visit(column - 1, row, cost[column, row] + 1, free: false, isKeep);
+            Visit(column + 1, row, cost[column, row] + 1, free: false, isKeep);
         }
 
         return cost;
 
-        void Visit(int column, int row, int newCost, bool free)
+        void Visit(int column, int row, int newCost, bool free, bool isKeep)
         {
-            if (At(column, row) is null || cost[column, row] <= newCost)
+            if (At(column, row) is not { } block || block.IsKeep != isKeep || cost[column, row] <= newCost)
             {
                 return;
             }

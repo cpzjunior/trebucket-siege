@@ -117,6 +117,9 @@ public sealed class InputState
         }
     }
 
+    /// <summary>False while the window is in the background, when every button counts as released.</summary>
+    public bool WindowIsActive { get; private set; } = true;
+
     /// <summary>Reads the devices. Called once per frame, before the scenes update.</summary>
     /// <param name="windowIsActive">False while the window is in the background: input is then ignored.</param>
     /// <param name="screenToVirtual">Converts window pixels to virtual-screen coordinates.</param>
@@ -126,6 +129,7 @@ public sealed class InputState
         _previousMouse = _mouse;
         _previousPad = _pad;
         _typedCharacters.Clear();
+        WindowIsActive = windowIsActive;
 
         if (windowIsActive)
         {

@@ -33,8 +33,8 @@ public static class SiegeControllerFactory
 }
 
 /// <summary>
-/// A/D or left/right move, W/S or up/down aim, Space charges, Tab or 1-3 change machine and
-/// E or Shift moves the shield.
+/// A/D or left/right move, W/S or up/down aim, Space charges, Q cancels the charge, Tab or 1-3
+/// change machine and E or Shift moves the shield.
 /// </summary>
 public sealed class KeyboardSiegeController : ISiegeController
 {
@@ -55,7 +55,8 @@ public sealed class KeyboardSiegeController : ISiegeController
             Axis(Keys.D, Keys.Right) - Axis(Keys.A, Keys.Left),
             SiegeControllerFactory.AimTowards(aim),
             _input.IsDown(Keys.Space),
-            _input.Pressed(Keys.E) || _input.Pressed(Keys.LeftShift) || _input.Pressed(Keys.RightShift));
+            _input.Pressed(Keys.E) || _input.Pressed(Keys.LeftShift) || _input.Pressed(Keys.RightShift),
+            _input.Pressed(Keys.Q));
         return new SiegeCommand(machine, NumberKey(_input), _input.Pressed(Keys.Tab));
     }
 
@@ -72,8 +73,8 @@ public sealed class KeyboardSiegeController : ISiegeController
 }
 
 /// <summary>
-/// The machine aims at the pointer; the left button charges, the right one moves the shield and
-/// the wheel changes machine. A and D move, because a mouse has nothing left for that.
+/// The machine aims at the pointer; the left button charges, the right one cancels the charge or,
+/// if there is none, moves the shield, and the wheel changes machine. A and D move, because a mouse has nothing left for that.
 /// </summary>
 public sealed class MouseSiegeController : ISiegeController
 {
@@ -99,7 +100,13 @@ public sealed class MouseSiegeController : ISiegeController
         var angle = MathF.Atan2(pointer.Y - from.Y, MathF.Max(1f, pointer.X - from.X)) * 180f / MathF.PI;
         var move = (_input.IsDown(Keys.D) || _input.IsDown(Keys.Right) ? 1f : 0f)
             - (_input.IsDown(Keys.A) || _input.IsDown(Keys.Left) ? 1f : 0f);
-        var machine = new MachineCommand(move, angle, _input.LeftHeld, _input.RightClicked || _input.Pressed(Keys.E));
+        var charging = battle.Selected.IsCharging;
+        var machine = new MachineCommand(
+            move,
+            angle,
+            _input.LeftHeld,
+            (_input.RightClicked && !charging) || _input.Pressed(Keys.E),
+            _input.RightClicked && charging);
         return new SiegeCommand(
             machine,
             KeyboardSiegeController.NumberKey(_input),
@@ -109,7 +116,7 @@ public sealed class MouseSiegeController : ISiegeController
 
 /// <summary>
 /// Left stick or D-pad moves and aims, the right stick aims, A or the right trigger charges,
-/// X moves the shield and the shoulder buttons or Y change machine.
+/// B cancels the charge, X moves the shield and the shoulder buttons or Y change machine.
 /// </summary>
 public sealed class GamePadSiegeController : ISiegeController
 {
@@ -141,7 +148,8 @@ public sealed class GamePadSiegeController : ISiegeController
             move,
             SiegeControllerFactory.AimTowards(aim),
             _input.IsDown(Buttons.A) || _input.RightTriggerHeld,
-            _input.Pressed(Buttons.X));
+            _input.Pressed(Buttons.X),
+            _input.Pressed(Buttons.B));
         return new SiegeCommand(
             machine,
             null,

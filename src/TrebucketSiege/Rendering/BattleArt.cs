@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using Microsoft.Xna.Framework;
 using TrebucketSiege.Core;
 using TrebucketSiege.Core.Campaign;
@@ -109,8 +108,7 @@ public static class BattleArt
     /// <param name="palette">Colors of the place.</param>
     /// <param name="camera">The camera.</param>
     /// <param name="fortress">The walls.</param>
-    /// <param name="time">Seconds, to wave the flag.</param>
-    public static void DrawFortress(Renderer renderer, FortressPalette palette, SiegeCamera camera, Fortress fortress, float time)
+    public static void DrawFortress(Renderer renderer, FortressPalette palette, SiegeCamera camera, Fortress fortress)
     {
         foreach (var block in fortress.Blocks)
         {
@@ -121,18 +119,111 @@ public static class BattleArt
         {
             DrawBlock(renderer, palette, camera.ToScreen(falling.Position), falling.Source, falling.Rotation);
         }
+    }
 
-        // The flag stands on the highest block of the main tower and goes down with it.
-        var top = fortress.Blocks.Where(block => block.IsKeep).OrderByDescending(block => block.Row).ThenBy(block => block.Column).FirstOrDefault();
-        if (top is not null && !fortress.KeepHasFallen)
+    /// <summary>
+    /// The enemy leader. Every fortress has its own, bigger and more colorful than an archer
+    /// because he is the target of the whole battle.
+    /// </summary>
+    /// <param name="renderer">Where to draw.</param>
+    /// <param name="feet">Screen position of the feet.</param>
+    /// <param name="leader">The leader, for his pose.</param>
+    /// <param name="fortress">Whose leader he is.</param>
+    /// <param name="time">Seconds, to move the legs and the cape.</param>
+    public static void DrawLeader(Renderer renderer, Vector2 feet, Leader leader, FortressId fortress, float time)
+    {
+        var cloth = fortress switch
         {
-            var foot = camera.ToScreen(fortress.CenterOf(top.Column, top.Row) + new NVector2(Fortress.CellSize / 2f, Fortress.CellSize / 2f));
-            renderer.DrawLine(foot, foot - new Vector2(0f, 52f), new Color(70, 56, 44), 3f);
-            for (var i = 0; i < 5; i++)
+            FortressId.RiverFort => new Color(36, 92, 104),
+            FortressId.HillCastle => new Color(104, 48, 118),
+            FortressId.WindyPass => new Color(38, 70, 150),
+            FortressId.RoyalCitadel => new Color(160, 28, 48),
+            _ => new Color(120, 92, 54),
+        };
+        var side = leader.Facing;
+        var falling = leader.FallSpeed < 0f;
+
+        // Lying down is the same drawing turned on its back: every point goes through this function.
+        var lying = leader.IsAlive && leader.IsDown && !falling;
+        Vector2 At(float x, float y) => lying
+            ? feet + new Vector2(-y * side + 14f * side, -5f - x)
+            : feet + new Vector2(x * side, -y);
+        void Box(float x, float y, float width, float height, Color color) => renderer.FillRotatedRect(
+            At(x, y), lying ? height : width, lying ? width : height, color, 0f);
+
+        var moving = leader.IsAlive && !leader.IsDown && !falling;
+        var stride = moving ? MathF.Sin(time * (leader.IsRunning ? 20f : 8f)) * 4f : 0f;
+        var boots = new Color(44, 36, 36);
+        renderer.DrawLine(At(-2.5f, 11f), At(-2.5f + stride, 0f), boots, 4f);
+        renderer.DrawLine(At(2.5f, 11f), At(2.5f - stride, 0f), boots, 4f);
+
+        // Nobles wear a cape that trails behind them.
+        if (fortress != FortressId.Palisade)
+        {
+            var wave = MathF.Sin(time * 6f) * 1.5f;
+            renderer.DrawLine(At(-4f, 24f), At(-10f - wave, 7f), Color.Lerp(cloth, Color.Black, 0.35f), 7f);
+        }
+
+        Box(0f, 18f, 14f, 16f, cloth);
+        Box(0f, 12f, 14f, 3f, new Color(214, 176, 70));
+        renderer.FillCircle(At(0f, 31f), 6.5f, new Color(232, 190, 154));
+        DrawHeadgear(At, Box, renderer, fortress);
+
+        // He raises both arms while he falls, and a white flag when he gives up.
+        var hand = falling ? At(11f, 36f) : leader.IsAlive ? At(11f, 14f) : At(11f, 30f);
+        renderer.DrawLine(At(5f, 23f), hand, cloth, 4f);
+        renderer.DrawLine(At(-5f, 23f), falling ? At(-11f, 36f) : At(-9f, 13f), cloth, 4f);
+        if (!leader.IsAlive)
+        {
+            var tip = hand - new Vector2(0f, 24f);
+            renderer.DrawLine(hand + new Vector2(0f, 6f), tip, new Color(110, 80, 50), 2f);
+            renderer.FillRotatedRect(tip + new Vector2(9f * side, 6f), 18f, 12f, Color.White, MathF.Sin(time * 5f) * 0.08f);
+        }
+
+        if (lying)
+        {
+            for (var i = 0; i < 3; i++)
             {
-                var wave = MathF.Sin(time * 5f - i * 0.8f) * i * 0.8f;
-                renderer.FillRect(foot.X - (i + 1) * 7f, foot.Y - 51f + wave, 7.5f, 20f - i, MachineArt.EnemyBanner);
+                var angle = time * 5f + i * MathF.Tau / 3f;
+                renderer.FillCircle(At(0f, 34f) + new Vector2(MathF.Cos(angle) * 11f, -11f + MathF.Sin(angle) * 3f), 2f, new Color(255, 226, 110));
             }
+        }
+    }
+
+    /// <summary>The hat tells the rank at a glance: helmet, feather, coronet, circlet or crown.</summary>
+    private static void DrawHeadgear(
+        Func<float, float, Vector2> at,
+        Action<float, float, float, float, Color> box,
+        Renderer renderer,
+        FortressId fortress)
+    {
+        var gold = new Color(246, 200, 66);
+        switch (fortress)
+        {
+            case FortressId.Palisade:
+                box(0f, 36f, 14f, 6f, new Color(104, 108, 118));
+                box(0f, 33f, 18f, 2.5f, new Color(78, 82, 92));
+                break;
+            case FortressId.RiverFort:
+                box(0f, 36f, 20f, 4f, new Color(40, 44, 58));
+                box(0f, 39f, 11f, 5f, new Color(40, 44, 58));
+                renderer.DrawLine(at(-3f, 40f), at(-13f, 48f), new Color(240, 240, 232), 4f);
+                break;
+            case FortressId.HillCastle:
+                box(0f, 25f, 18f, 5f, new Color(236, 230, 218));
+                box(0f, 37f, 14f, 4f, gold);
+                renderer.FillCircle(at(0f, 41f), 3f, new Color(190, 40, 60));
+                break;
+            case FortressId.WindyPass:
+                box(-2f, 35f, 14f, 6f, new Color(226, 186, 92));
+                box(0f, 35f, 15f, 2.5f, new Color(222, 226, 236));
+                break;
+            default:
+                box(0f, 37f, 15f, 5f, gold);
+                box(-6f, 42f, 3f, 6f, gold);
+                box(0f, 43f, 3f, 8f, gold);
+                box(6f, 42f, 3f, 6f, gold);
+                break;
         }
     }
 

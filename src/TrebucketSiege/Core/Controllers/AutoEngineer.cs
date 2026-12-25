@@ -116,15 +116,20 @@ public sealed class AutoEngineer : ISiegeController
         _wantedCharge = Math.Clamp(Trebuchet.ChargeFor(speed), 0f, 1f);
     }
 
-    /// <summary>The tower first, then whoever is left.</summary>
+    /// <summary>The tower that carries the leader first, then the leader himself, then whoever is left.</summary>
     private Vector2 PickTarget(IBattleView battle)
     {
         var fortress = battle.Fortress;
         var keep = fortress.Blocks.Where(block => block.IsKeep).ToList();
-        if (!fortress.KeepHasFallen && keep.Count > 0)
+        if (battle.Leader.IsAlive && !fortress.KeepHasFallen && keep.Count > 0)
         {
             var block = keep[_random.Next(keep.Count)];
             return fortress.CenterOf(block.Column, block.Row);
+        }
+
+        if (battle.Leader.IsAlive)
+        {
+            return battle.Leader.Body;
         }
 
         if (battle.Archers.Count > 0)

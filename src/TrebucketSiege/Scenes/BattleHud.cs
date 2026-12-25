@@ -2,13 +2,14 @@ using System;
 using System.Linq;
 using Microsoft.Xna.Framework;
 using TrebucketSiege.Core;
+using TrebucketSiege.Core.Campaign;
 using TrebucketSiege.Core.Units;
 using TrebucketSiege.Localization;
 using TrebucketSiege.Rendering;
 
 namespace TrebucketSiege.Scenes;
 
-/// <summary>Draws the numbers of a battle: machines, clock, tower, garrison, wind, map and power bar.</summary>
+/// <summary>Draws the numbers of a battle: machines, clock, leader, garrison, wind, map and power bar.</summary>
 public sealed class BattleHud
 {
     private const float MapLeft = 390f;
@@ -16,12 +17,15 @@ public sealed class BattleHud
     private const float MapTop = 78f;
 
     private readonly Localizer _text;
+    private readonly FortressId _fortress;
     private float _time;
 
     /// <summary>Creates the HUD.</summary>
     /// <param name="text">Translations.</param>
-    public BattleHud(Localizer text)
+    /// <param name="fortress">Which fortress, to name its leader.</param>
+    public BattleHud(Localizer text, FortressId fortress)
     {
+        _fortress = fortress;
         _text = text;
     }
 
@@ -84,15 +88,19 @@ public sealed class BattleHud
         renderer.DrawText(renderer.UiFont, _text.Get("hud.deadline"), new Vector2(640f, 45f), theme.TextDim, TextAlign.Center, 0.5f);
     }
 
-    /// <summary>The tower that must fall, who is left to defend it and the wind.</summary>
+    /// <summary>The leader who must be defeated, who is left to defend him and the wind.</summary>
     private void DrawEnemy(Renderer renderer, Battle battle)
     {
         var theme = renderer.Theme;
 
-        // The bar is empty when the tower falls, not when its last block does.
-        var ratio = Math.Clamp((battle.Fortress.KeepRatio - Fortress.KeepFallRatio) / (1f - Fortress.KeepFallRatio), 0f, 1f);
-        renderer.DrawText(renderer.UiFont, _text.Get("hud.keep"), new Vector2(1268f, 6f), theme.TextDim, TextAlign.Right, 0.55f);
-        DrawBar(renderer, 1048f, 26f, 220f, 12f, ratio, theme.Rival);
+        // One piece per point of armor: points are few, so counting them beats reading a bar.
+        var leader = battle.Leader;
+        renderer.DrawText(renderer.UiFont, _text.Get($"leader.{_fortress}"), new Vector2(1268f, 6f), theme.TextDim, TextAlign.Right, 0.55f);
+        var piece = 220f / leader.MaxArmor;
+        for (var i = 0; i < leader.MaxArmor; i++)
+        {
+            DrawBar(renderer, 1048f + i * piece + 4f, 26f, piece - 4f, 12f, i < leader.Armor ? 1f : 0f, theme.Rival);
+        }
 
         var rivals = battle.Rivals.Count(rival => rival.IsAlive);
         var garrison = _text.Format("hud.garrison", battle.Archers.Count, battle.Knights.Count + battle.KnightsWaiting, rivals);
@@ -132,6 +140,11 @@ public sealed class BattleHud
         foreach (var rival in battle.Rivals.Where(rival => rival.IsAlive))
         {
             renderer.FillCircle(new Vector2(X(rival.X), MapTop + 7f), 5f, MachineArt.EnemyBanner);
+        }
+
+        if (battle.Leader.IsAlive)
+        {
+            renderer.FillRect(X(battle.Leader.Position.X) - 2f, MapTop + 1f, 4f, 12f, new Color(255, 226, 110));
         }
 
         foreach (var knight in battle.Knights)

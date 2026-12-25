@@ -4,8 +4,8 @@
 # Trebucket Siege: Ballistic Warfare in Motion
 
 A siege action game built with MonoGame (C#/.NET). You are the chief engineer of an ambitious
-king: move your trebuchets, work out the shot, bring down the main tower and survive the
-archers, knights and rival trebuchets that answer back.
+king: move your trebuchets, work out the shot, defeat the leader on the main tower and survive
+the archers, knights and rival trebuchets that answer back.
 
 This is a **didactic game**, built with the skill
 [create-didactic-monogame](https://github.com/cpzjunior/skills/tree/main/game-development/create-didactic-monogame):
@@ -18,8 +18,10 @@ why it is built this way.
   machine down, so every stone is a small risk.
 - **Real ballistics:** speed, angle, gravity and wind. The aim guide shows only the start of the
   path, and a white mark remembers the power of your last shot.
-- **Walls that fall:** blocks hold each other up. Break the base and what is above comes down,
-  hurting whatever is below.
+- **Walls that fall:** walls need balance and a strong enough base. Break it and what is above
+  tips over, hurting whatever is below.
+- **A leader on the run:** each fortress has its own, from a guard to a false king. He patrols the
+  tower, runs from stones and falls with it.
 - **An enemy that answers:** archers shoot from the walls, knights ride out to sabotage, and
   rival trebuchets mark their target before firing.
 - **Shields:** a raised shield absorbs hits and repels knights, but wears out and pins you down.
@@ -29,6 +31,19 @@ why it is built this way.
 - **Options:** 5 languages (English, Português, Español, Italiano, Deutsch); three volumes;
   keyboard, mouse or gamepad; fullscreen; 4 color themes; motion effects on or off.
 - **No art or sound files:** everything is drawn with shapes and synthesized in code.
+
+## Videos
+
+Click an image to open the video. The videos have no sound: MonoGame does not expose the mixed audio,
+so the game's recorder (F3) captures only the picture.
+
+<table>
+<tr>
+<td align="center"><a href="docs/media/videos/video-20261224-234417.mp4"><img src="docs/media/images/video-river-fort.png" alt="River Fort I: a knight and the captain (0:34)"></a><br><sub>▶ River Fort I: a knight and the captain (0:34)</sub></td>
+<td align="center"><a href="docs/media/videos/video-20261224-234533.mp4"><img src="docs/media/images/video-hill-castle.png" alt="Hill Castle I: the duke surrenders (1:13)"></a><br><sub>▶ Hill Castle I: the duke surrenders (1:13)</sub></td>
+<td align="center"><a href="docs/media/videos/video-20261224-234958.mp4"><img src="docs/media/images/video-windy-pass.png" alt="Windy Pass I: wind and a rival trebuchet (1:06)"></a><br><sub>▶ Windy Pass I: wind and a rival trebuchet (1:06)</sub></td>
+</tr>
+</table>
 
 ## Screenshots
 
@@ -69,6 +84,7 @@ fonts.
 | Move | A/D or ←/→ | A/D | Left stick or D-pad |
 | Aim | W/S or ↑/↓ | Pointer | Right stick or D-pad |
 | Charge (hold) and fire (release) | Space | Left button | A or RT |
+| Cancel the charge | Q | Right button while charging | B |
 | Shield | E or Shift | Right button | X |
 | Next trebuchet | Tab, or 1 to 3 | Wheel | RB, LB or Y |
 | Pause | Esc | Esc | Start |
@@ -76,11 +92,12 @@ fonts.
 | Screenshot | F2 | — | — |
 | Record video (needs ffmpeg) | F3 | — | — |
 
-The keyboard is the default; change it in **Options**. To win, bring down the **red-tinted
-tower** and clear the archers and rival trebuchets. You lose if every trebuchet is destroyed or
+The keyboard is the default; change it in **Options**. To win, defeat the **leader** on the
+red-tinted tower (hit him, or bring the tower down under him) and clear the archers and rival
+trebuchets. You lose if every trebuchet is destroyed or
 the king's patience runs out.
 
-Tips: correct from the white mark ("a bit more than last time"); fire with one machine while the
+Tips: correct from the white mark ("a bit more than last time"); too much power? cancel and keep the stone; fire with one machine while the
 other reloads; raise the shield when a knight is close; when the ground turns red, move.
 
 In Debug builds, **F9** wins and **F10** loses the current battle

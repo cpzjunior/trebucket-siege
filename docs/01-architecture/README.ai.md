@@ -6,7 +6,7 @@ Frame: `InputState.Update` → `BattleScene.Update` → `ISiegeController.GetCom
 
 Commands: `SiegeCommand(MachineCommand Machine, int? Select, bool SelectNext)`; `MachineCommand(Move, AimAngle, Charge, ToggleShield, CancelCharge)`. Releasing `Charge` fires. Unselected machines receive `CancelCharge`, so switching never fires. `Trebuchet.Update` enforces limits for players, rivals and `AutoEngineer`.
 
-Events (`Core/Events/BattleEvents.cs`): BattleStarted, StoneFired, StoneLanded, BlockBroken, WallCollapsed, ArrowShot, RivalAiming, KnightSentOut, MachineHit, MachineSabotaged, KnightRepelled, MachineLost, EnemyDefeated, KeepFell, BattleEnded. Scenes subscribe in `Enter`, dispose in `Exit`. Shield and selection sounds come from state comparison in `BattleScene`.
+Events (`Core/Events/BattleEvents.cs`): BattleStarted, StoneFired, StoneLanded, BlockBroken, WallCollapsed, ArrowShot, RivalAiming, KnightSentOut, MachineHit, MachineSabotaged, KnightRepelled, MachineLost, EnemyDefeated, KeepFell, LeaderHit, BattleEnded. Scenes subscribe in `Enter`, dispose in `Exit`. Shield and selection sounds come from state comparison in `BattleScene`.
 
 Data: `BattleRules` (record), `BattleCatalog.All` (ten `BattleDefinition`s), `Difficulties.Apply` (`with`). Quick battles use the second battle of each fortress.
 

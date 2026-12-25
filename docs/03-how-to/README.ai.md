@@ -5,7 +5,7 @@
 * Language: JSON + `LanguageCatalog`; other scripts need `.spritefont` regions and font.
 * Option: `GameSettings` property + `Sanitize`, `GameServices` setter, `OptionsScene` row.
 * Battle: entry in `BattleCatalog.All` with a text map (w/s blocks, W/S keep, a archer, r rival on the bottom line, . empty) + `briefing.{Fortress}.{Number}`; `BattleText.Name` and one test assume two battles per fortress.
-* Fortress: `FortressId`, `FortressPalette.Of`, texts `fortress.{Id}` and `.help`.
+* Fortress: `FortressId`, `FortressPalette.Of`, texts `fortress.{Id}`, `.help` and `leader.{Id}`, leader look in `BattleArt.DrawLeader` / `DrawHeadgear`.
 * Material: `Material`, `MaterialSpec.Of`, `FortressLayout.Parse`, `BattleArt.DrawBlock`, `BattleScene.OnBlockBroken`.
 * Difficulty: numbers in `BattleCatalog` / `BattleRules`; verify with `BalanceTests` and `Simulation.WinRate`.
 * Sound: `SoundCue` + recipe in `AudioService`; play from an event handler in a scene.

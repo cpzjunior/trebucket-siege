@@ -46,7 +46,7 @@ public static class BattleCatalog
     public static IReadOnlyList<BattleDefinition> All { get; } = new[]
     {
         // One machine, one archer and nothing that moves: the player only learns to aim.
-        new BattleDefinition(FortressId.Palisade, 1, Terrain.Flat, new BattleRules { DeadlineSeconds = 300f, AimGuideSeconds = 1.3f, ArcherReloadSeconds = 6f }, new[]
+        new BattleDefinition(FortressId.Palisade, 1, Terrain.Flat, new BattleRules { LeaderArmor = 2, LeaderDodgeSeconds = 0f, DeadlineSeconds = 300f, AimGuideSeconds = 1.3f, ArcherReloadSeconds = 6f }, new[]
         {
             "........WWW",
             ".a......WWW",
@@ -54,7 +54,7 @@ public static class BattleCatalog
             ".ww.....WWW",
             ".ww.....WWW",
         }),
-        new BattleDefinition(FortressId.Palisade, 2, Terrain.Flat, new BattleRules { Machines = 2, DeadlineSeconds = 270f, AimGuideSeconds = 1.1f, ArcherReloadSeconds = 5f }, new[]
+        new BattleDefinition(FortressId.Palisade, 2, Terrain.Flat, new BattleRules { LeaderArmor = 2, LeaderDodgeSeconds = 0f, Machines = 2, DeadlineSeconds = 270f, AimGuideSeconds = 1.1f, ArcherReloadSeconds = 5f }, new[]
         {
             "........WWWW...",
             "..a.....WWWW.a.",
@@ -120,7 +120,7 @@ public static class BattleCatalog
             ".ss.ss.s..SSSS.......",
             ".ss.ss.s..SSSS...r...",
         }),
-        new BattleDefinition(FortressId.RoyalCitadel, 1, Terrain.Hill(90f), new BattleRules { Machines = 3, WindStrength = 60f, Knights = 8, KnightIntervalSeconds = 24f, ArcherReloadSeconds = 4f, RivalPauseSeconds = 6.2f, RivalError = 120f }, new[]
+        new BattleDefinition(FortressId.RoyalCitadel, 1, Terrain.Hill(90f), new BattleRules { Machines = 3, WindStrength = 60f, Knights = 8, KnightIntervalSeconds = 24f, ArcherReloadSeconds = 4f, RivalPauseSeconds = 5.2f, RivalError = 110f }, new[]
         {
             "...........SSSS.......",
             "...........SSSS.......",
@@ -131,7 +131,7 @@ public static class BattleCatalog
             ".ss.ss.ss..SSSS.......",
             ".ss.ss.ss..SSSS...r...",
         }),
-        new BattleDefinition(FortressId.RoyalCitadel, 2, Terrain.Hill(110f), new BattleRules { Machines = 3, WindStrength = 85f, Knights = 11, KnightIntervalSeconds = 17f, ArcherReloadSeconds = 3.6f, ArcherError = 80f, RivalPauseSeconds = 5.2f, RivalError = 110f }, new[]
+        new BattleDefinition(FortressId.RoyalCitadel, 2, Terrain.Hill(110f), new BattleRules { Machines = 3, WindStrength = 85f, Knights = 11, KnightIntervalSeconds = 17f, ArcherReloadSeconds = 3.6f, ArcherError = 80f, RivalPauseSeconds = 4.2f, RivalError = 100f }, new[]
         {
             "............SSSS.........",
             "............SSSS.........",

@@ -25,7 +25,7 @@ public enum BattlePhase
 /// <summary>How a battle can end.</summary>
 public enum BattleOutcome
 {
-    /// <summary>The main tower fell and the garrison is out of action.</summary>
+    /// <summary>The leader and the garrison are out of action.</summary>
     Victory,
 
     /// <summary>Every trebuchet of the player was destroyed.</summary>
@@ -42,7 +42,7 @@ public enum BattleOutcome
 /// <param name="Machines">Trebuchets at the start.</param>
 /// <param name="StonesFired">Shots of the player.</param>
 /// <param name="BlocksBroken">Blocks that broke, directly or in a collapse.</param>
-/// <param name="EnemiesDefeated">Archers, knights and rivals put out of action.</param>
+/// <param name="EnemiesDefeated">Archers, knights, rivals and the leader put out of action.</param>
 public sealed record BattleResult(
     BattleOutcome Outcome,
     float Seconds,
@@ -85,6 +85,9 @@ public interface IBattleView
 
     /// <summary>Knights in the field.</summary>
     IReadOnlyList<Knight> Knights { get; }
+
+    /// <summary>The enemy leader, even after his defeat.</summary>
+    Leader Leader { get; }
 
     /// <summary>Stones in flight.</summary>
     IReadOnlyList<Stone> Stones { get; }
@@ -166,6 +169,7 @@ public sealed class Battle : IBattleView
         _archers = layout.ArcherPositions
             .Select(position => new Archer(position, rules.ArcherReloadSeconds * (0.5f + Next())))
             .ToList();
+        Leader = new Leader(Fortress, rules.LeaderArmor, rules.LeaderDodgeSeconds);
         foreach (var x in layout.RivalPositions)
         {
             _rivals.Add(new Trebuchet(x, -1, RivalHealth) { Angle = RivalGunner.ShotAngle });
@@ -209,6 +213,9 @@ public sealed class Battle : IBattleView
     public IReadOnlyList<Knight> Knights => _knights;
 
     /// <inheritdoc />
+    public Leader Leader { get; }
+
+    /// <inheritdoc />
     public IReadOnlyList<Stone> Stones => _stones;
 
     /// <summary>Arrows in flight.</summary>
@@ -238,7 +245,7 @@ public sealed class Battle : IBattleView
     /// <summary>Knights that have not left the fortress yet.</summary>
     public int KnightsWaiting { get; private set; }
 
-    /// <summary>Archers and rival trebuchets still fighting. Knights go home when the tower falls.</summary>
+    /// <summary>Archers and rival trebuchets still fighting. Knights go home when the leader is defeated.</summary>
     public int GarrisonLeft => _archers.Count + _rivals.Count(rival => rival.IsAlive);
 
     /// <summary>Advances the battle by one fixed step.</summary>
@@ -270,6 +277,7 @@ public sealed class Battle : IBattleView
         }
 
         UpdateArchersFalling(seconds);
+        UpdateLeader(seconds);
         UpdateStones(seconds);
         UpdateArrows(seconds);
         UpdateFallingBlocks(seconds);
@@ -355,7 +363,7 @@ public sealed class Battle : IBattleView
     private void UpdateKnights(float seconds)
     {
         var gate = Fortress.Left - 12f;
-        if (KnightsWaiting > 0 && !_keepFell)
+        if (KnightsWaiting > 0 && Leader.IsAlive)
         {
             _knightTimer -= seconds;
             if (_knightTimer <= 0f)
@@ -369,7 +377,7 @@ public sealed class Battle : IBattleView
 
         foreach (var knight in _knights)
         {
-            if (_keepFell)
+            if (!Leader.IsAlive)
             {
                 knight.State = KnightState.Leaving;
             }
@@ -499,6 +507,37 @@ public sealed class Battle : IBattleView
         _archers.RemoveAll(archer => !archer.IsAlive);
     }
 
+    /// <summary>Moves the leader and announces what a fall cost him.</summary>
+    private void UpdateLeader(float seconds)
+    {
+        if (Leader.Update(Fortress, Terrain, _stones, seconds) > 0)
+        {
+            AnnounceLeaderHit();
+        }
+    }
+
+    /// <summary>Hits the leader if he is close to a point.</summary>
+    private bool HitLeaderNear(Vector2 position, float radius)
+    {
+        if (Vector2.Distance(Leader.Body, position) > radius || !Leader.TakeHit())
+        {
+            return false;
+        }
+
+        AnnounceLeaderHit();
+        return true;
+    }
+
+    /// <summary>Announces that the leader lost armor, and his defeat if it was the last point.</summary>
+    private void AnnounceLeaderHit()
+    {
+        _events.Publish(new LeaderHit(Leader.Position, Leader.Armor));
+        if (!Leader.IsAlive)
+        {
+            CountDefeat(EnemyKind.Leader, Leader.Position);
+        }
+    }
+
     /// <summary>True if there is a block or the ground right under a pair of feet.</summary>
     private bool HasFloor(Vector2 feet) =>
         feet.Y <= Terrain.HeightAt(feet.X) + 0.5f
@@ -537,6 +576,7 @@ public sealed class Battle : IBattleView
     private void CollidePlayerStone(Stone stone)
     {
         DefeatUnitsNear(stone.Position, Stone.Radius + 14f);
+        HitLeaderNear(stone.Position, Leader.HitRadius);
 
         foreach (var rival in _rivals)
         {
@@ -552,6 +592,7 @@ public sealed class Battle : IBattleView
         {
             var broke = HitWall(block, stone);
             DefeatUnitsNear(stone.Position, UnitSplashRadius * 0.7f);
+            HitLeaderNear(stone.Position, Leader.SplashRadius);
             stone.Velocity *= PunchThrough;
             if (!broke || stone.Velocity.Length() < StoppedSpeed)
             {
@@ -566,7 +607,8 @@ public sealed class Battle : IBattleView
             var before = _enemiesDefeated;
             DefeatUnitsNear(stone.Position, UnitSplashRadius);
             var hitRival = SplashRivals(stone.Position);
-            Land(stone, hitRival || _enemiesDefeated > before);
+            var hitLeader = HitLeaderNear(stone.Position, Leader.SplashRadius);
+            Land(stone, hitRival || hitLeader || _enemiesDefeated > before);
         }
     }
 
@@ -789,7 +831,7 @@ public sealed class Battle : IBattleView
         _events.Publish(new EnemyDefeated(kind, position));
     }
 
-    /// <summary>Checks the fall of the tower, the victory and both defeats.</summary>
+    /// <summary>Announces the fall of the tower and checks the victory and both defeats.</summary>
     private void CheckEnd()
     {
         _archers.RemoveAll(archer => !archer.IsAlive);
@@ -800,7 +842,7 @@ public sealed class Battle : IBattleView
             _events.Publish(new KeepFell());
         }
 
-        if (_keepFell && GarrisonLeft == 0)
+        if (!Leader.IsAlive && GarrisonLeft == 0)
         {
             End(BattleOutcome.Victory);
         }

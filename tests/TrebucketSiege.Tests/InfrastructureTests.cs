@@ -72,7 +72,7 @@ public class LocalizationTests
         // Many keys are built at runtime from enum names (e.g. $"stage.{stage}"), so a typo or
         // a new enum value would only show up as [missing.key] on screen. This test lists them all.
         var keys = new List<string> { "king.campaignEnd" };
-        keys.AddRange(Enum.GetValues<FortressId>().SelectMany(f => new[] { $"fortress.{f}", $"fortress.{f}.help" }));
+        keys.AddRange(Enum.GetValues<FortressId>().SelectMany(f => new[] { $"fortress.{f}", $"fortress.{f}.help", $"leader.{f}" }));
         keys.AddRange(BattleCatalog.All.Select(battle => $"briefing.{battle.Id}"));
         foreach (var outcome in Enum.GetValues<BattleOutcome>())
         {
