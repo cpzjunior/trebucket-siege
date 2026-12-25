@@ -1,0 +1,43 @@
+# AI Index
+
+Machine-oriented semantic index for retrieval agents.
+
+## About the Project
+
+Trebucket Siege: Ballistic Warfare in Motion is a single-player side-view siege action game in C# with MonoGame (DesktopGL, .NET 10). It is a didactic game built with the skill create-didactic-monogame (https://github.com/cpzjunior/skills/tree/main/game-development/create-didactic-monogame): code is fully documented and docs explain decisions. It implements the concept https://github.com/cpzjunior/project-ideas/tree/main/game-concepts/beginner/trebucket-siege-ballistic-warfare-in-motion
+
+The player commands 1 to 3 mobile trebuchets in real time (move, aim, hold to charge, release to fire, toggle shield, switch machine) and must bring down the keep and defeat every archer and rival trebuchet before the king's deadline. Enemies: archers (arrows from walls), knights (three blows sabotage a bare machine; a raised shield repels them), rival trebuchets (mark the target while charging). Modes: ten-battle campaign over five fortresses and a customizable quick battle.
+
+## Project Facts
+
+* Run: `dotnet run --project src/TrebucketSiege`. Test: `dotnet test`. Solution: `TrebucketSiege.sln` (one game project, one xUnit project).
+* `Directory.Build.props`: net10.0, nullable, no implicit usings, warnings as errors; the game project generates XML docs, so public members need `/// <summary>` (CS1591).
+* Layer rule: `Core/` is pure C# (System.Numerics) and never references MonoGame.
+* World: Y grows up, ground at 0, width 2700; machines move in X 80..1300; fortress starts at X 1650; blocks are 36x36. `Rendering/SiegeCamera.cs` converts to the 1280x720 screen (zoom 0.72, ground at screen Y 606).
+* Physics: fixed 1/60 s step, stones use 4 sub-steps, exact constant-acceleration integration, gravity 600, wind as horizontal acceleration (stones only).
+* Structures: grid with a support rule (0-1 BFS, `MaxOverhang` 2); unsupported blocks become `FallingBlock`s that break on landing; loose blocks never stack.
+* Outcome: keep falls at 35% of its blocks or less; victory also needs zero archers and rivals; defeat by losing all machines or by deadline.
+* Determinism: one seeded `Random` per `Battle`; same seed and commands give the same `BattleResult`.
+* Saves in the application data folder `TrebucketSiege`: settings.json, campaign.json (list of best times), sanitized on load.
+* Texts: `src/TrebucketSiege/Content/Lang/{en,pt-BR,es,it,de}.json`; tests enforce equal keys, enum-derived keys, equal placeholders and Latin-1.
+* Debug builds: F9 wins, F10 loses. All builds: F2 screenshot, F3 video (ffmpeg on the PATH), F11 fullscreen.
+* Media: `docs/media/images/*.png`, in-game captures, English UI, Debug build.
+* Release: `scripts/publish.ps1` (PowerShell 7). License: MIT. Contribution rules: `CONTRIBUTING.ai.md`.
+* Human docs exist in en and pt-BR (`README.pt-BR.md`).
+
+## Content Index
+
+TS-01 slug: architecture topics: layering, pure-core, commands, controllers, event-bus, scenes, records, data-driven-rules, coordinates, camera, determinism, persistence thesis: the battle knows nothing about MonoGame; every actor issues the same commands under the same limits; scenes react to events; rules are data.
+source: docs/01-architecture/README.ai.md
+
+TS-02 slug: siege-physics topics: fixed-step, exact-integration, projectile, solve-speed, range-equation, wind, sub-steps, tunneling, structural-support, 0-1-bfs, collapse, damage thesis: constant acceleration has an exact, step-independent solution, and structures only need reachability to the ground to collapse convincingly.
+source: docs/02-siege-physics/README.ai.md
+
+TS-03 slug: how-to topics: add-screen, add-text, add-language, add-option, add-battle, add-fortress, add-material, tune-difficulty, add-sound, screenshot, video, release thesis: common changes are recipes over few files, guarded by tests.
+source: docs/03-how-to/README.ai.md
+
+TS-04 slug: campaign topics: enemy-design, fairness, progression, text-map, balance-simulation, engineer-profiles, win-rates, debug-mode thesis: each enemy asks one question, each fortress adds one idea, and simulated win rates order the difficulty.
+source: docs/04-campaign/README.ai.md
+
+TS-05 slug: audio topics: procedural-audio, oscillators, noise, envelope, pcm, d-dorian, music-as-data thesis: all audio is synthesized at startup; lower noise rates sound heavier; the menu march is original and limited by tests.
+source: docs/05-audio/README.ai.md
