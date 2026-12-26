@@ -64,8 +64,16 @@ so the game's recorder (F3) captures only the picture.
 
 ## Requirements
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download)
-- Windows, Linux or macOS (MonoGame DesktopGL)
+The desktop game only needs the [.NET 10 SDK](https://dotnet.microsoft.com/download). The other
+versions are optional:
+
+| Version | Project | MonoGame | Install besides .NET |
+|---|---|---|---|
+| Desktop (Windows, Linux, macOS) | `src/TrebucketSiege` | DesktopGL 3.8.6.1 | Nothing |
+| Browser | `src/TrebucketSiege.Web` | WebGL2 3.8.7-preview.1 (a preview) | `wasm-tools` workload |
+| Android 9 or newer | `src/TrebucketSiege.Android` | Android 3.8.6.1 | `android` workload, Android SDK and a JDK |
+
+The commands are in [Build the browser and Android versions](docs/03-how-to/README.md#build-the-browser-and-android-versions).
 
 ## Run
 
@@ -79,18 +87,18 @@ fonts.
 
 ## How to play
 
-| | Keyboard | Mouse | Gamepad |
-|---|---|---|---|
-| Move | A/D or ←/→ | A/D | Left stick or D-pad |
-| Aim | W/S or ↑/↓ | Pointer | Right stick or D-pad |
-| Charge (hold) and fire (release) | Space | Left button | A or RT |
-| Cancel the charge | Q | Right button while charging | B |
-| Shield | E or Shift | Right button | X |
-| Next trebuchet | Tab, or 1 to 3 | Wheel | RB, LB or Y |
-| Pause | Esc | Esc | Start |
-| Fullscreen | F11 or Alt+Enter | — | — |
-| Screenshot | F2 | — | — |
-| Record video (needs ffmpeg) | F3 | — | — |
+| | Keyboard | Mouse | Gamepad | Touch |
+|---|---|---|---|---|
+| Move | A/D or ←/→ | A/D | Left stick or D-pad | Arrows on the left corner |
+| Aim | W/S or ↑/↓ | Pointer | Right stick or D-pad | Drag up or down on the field |
+| Charge (hold) and fire (release) | Space | Left button | A or RT | The stone on the right corner |
+| Cancel the charge | Q | Right button while charging | B | Slide the finger away from the stone |
+| Shield | E or Shift | Right button | X | Shield button |
+| Next trebuchet | Tab, or 1 to 3 | Wheel | RB, LB or Y | Tap its card on the bar |
+| Pause | Esc | Esc | Start | Button under the bar |
+| Fullscreen | F11 or Alt+Enter | — | — | — |
+| Screenshot | F2 | — | — | — |
+| Record video (needs ffmpeg) | F3 | — | — | — |
 
 The keyboard is the default; change it in **Options**. To win, defeat the **leader** on the
 red-tinted tower (hit him, or bring the tower down under him) and clear the archers and rival

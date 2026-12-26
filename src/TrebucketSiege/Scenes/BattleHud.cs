@@ -56,7 +56,7 @@ public sealed class BattleHud
     {
         var theme = renderer.Theme;
         var machine = battle.Machines[index];
-        var x = 10f + index * 176f;
+        var x = TouchLayout.CardLeft + index * TouchLayout.CardStep;
         var selected = index == battle.SelectedIndex;
         renderer.FillRect(x, 6f, 170f, 58f, Color.Black * (selected ? 0.45f : 0.2f));
         if (selected)

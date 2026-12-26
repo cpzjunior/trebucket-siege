@@ -213,6 +213,17 @@ public sealed class TextInputItem : MenuItem
     /// <summary>Current content.</summary>
     public string Text => _text.ToString();
 
+    /// <summary>Replaces the content, e.g. with the answer of an on-screen keyboard.</summary>
+    /// <param name="text">New content; rejected characters and the excess length are dropped.</param>
+    public void Replace(string text)
+    {
+        _text.Clear();
+        foreach (var character in text)
+        {
+            Type(character);
+        }
+    }
+
     /// <summary>Whether the cursor is visible; toggled by the owning scene to make it blink.</summary>
     public bool ShowCursor { get; set; }
 

@@ -58,7 +58,7 @@ public sealed class CampaignScene : Scene
 
         var help = _menu.SelectedIndex < BattleCatalog.All.Count
             ? Text.Get($"fortress.{BattleCatalog.All[_menu.SelectedIndex].Fortress}.help")
-            : Text.Get(_menu.SelectedIndex == _resetRow ? "campaign.reset.help" : "menu.hint");
+            : _menu.SelectedIndex == _resetRow ? Text.Get("campaign.reset.help") : Services.Hint("menu.hint");
         ScreenDrawing.DrawFooter(renderer, help, 660f);
     }
 

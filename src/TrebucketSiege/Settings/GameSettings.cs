@@ -15,6 +15,9 @@ public enum ControlScheme
 
     /// <summary>Sticks, A or RT, X and the shoulder buttons.</summary>
     Gamepad,
+
+    /// <summary>Drag to aim; buttons to move, charge and raise the shield.</summary>
+    Touch,
 }
 
 /// <summary>Colors of the menus and texts. The actual colors live in <c>Rendering/Themes.cs</c>.</summary>

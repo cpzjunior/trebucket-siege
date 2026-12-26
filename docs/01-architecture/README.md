@@ -21,6 +21,7 @@ flowchart LR
 |---|---|---|
 | `Core/` | Rules, physics, enemies, campaign | Nothing else |
 | `Input/` | Turns devices into commands | Core, camera |
+| `Platform/` | What changes between desktop, browser and Android | MonoGame |
 | `Rendering/` | Camera, shapes, text, capture | Core |
 | `Scenes/`, `UI/` | Screens and menus | Everything |
 | `Audio/`, `Localization/`, `Settings/` | Sounds, texts, JSON files | Little or nothing |
@@ -38,7 +39,7 @@ interface. The benefit is the same: rules that change for one reason and are tes
 
 ## Commands: everybody plays by the same rules
 
-Keyboard, mouse, gamepad, the rival gunners and the automatic engineer of the balance tests all
+Keyboard, mouse, gamepad, touch, the rival gunners and the automatic engineer of the balance tests all
 produce a `MachineCommand`:
 
 ```csharp
@@ -50,6 +51,24 @@ public readonly record struct MachineCommand(
 A command is a wish. `Trebuchet.Update` applies the limits: moving at 95 units/s, turning at
 55°/s, no movement while charging. The mouse asks for an angle far away and still turns at the
 same speed as the keyboard, and rival trebuchets use the very same class as yours.
+
+## One game, several platforms
+
+`Platform/IGamePlatform.cs` lists everything that changes between systems: where the saves go,
+whether the game can quit, whether it runs in a window, which controls exist.
+Scenes ask it questions ("can I quit?") and never check which system they run on.
+
+| Project | Platform class | Saves | Left out |
+|---|---|---|---|
+| `src/TrebucketSiege` | `DesktopPlatform` | Files | — |
+| `src/TrebucketSiege.Web` | `WebPlatform` | The browser's `localStorage` | Captures, "Quit" |
+| `src/TrebucketSiege.Android` | `AndroidPlatform` | Files of the app | Captures, window options |
+
+The web and Android projects include the source files of the desktop project, instead of
+referencing a library, because each one compiles against a different MonoGame package.
+
+Touch uses the same order. `SiegeTouch` turns fingers into a `SiegeCommand` and knows nothing about battles:
+a drag asks for an angle, as the mouse does, and the machine still turns at its own speed.
 
 ## Events: the battle speaks, others listen
 

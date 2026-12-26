@@ -65,8 +65,16 @@ o gravador do jogo (F3) captura só a imagem.
 
 ## Requisitos
 
-- [SDK do .NET 10](https://dotnet.microsoft.com/download)
-- Windows, Linux ou macOS (MonoGame DesktopGL)
+O jogo de desktop só precisa do [.NET 10 SDK](https://dotnet.microsoft.com/download). As outras
+versões são opcionais:
+
+| Versão | Projeto | MonoGame | O que instalar além do .NET |
+|---|---|---|---|
+| Desktop (Windows, Linux, macOS) | `src/TrebucketSiege` | DesktopGL 3.8.6.1 | Nada |
+| Navegador | `src/TrebucketSiege.Web` | WebGL2 3.8.7-preview.1 (uma prévia) | Workload `wasm-tools` |
+| Android 9 ou mais novo | `src/TrebucketSiege.Android` | Android 3.8.6.1 | Workload `android`, Android SDK e um JDK |
+
+Os comandos estão em [Gerar as versões de navegador e Android](docs/03-how-to/README.pt-BR.md#gerar-as-versões-de-navegador-e-android).
 
 ## Executar
 
@@ -80,18 +88,18 @@ compila as fontes.
 
 ## Como jogar
 
-| | Teclado | Mouse | Gamepad |
-|---|---|---|---|
-| Mover | A/D ou ←/→ | A/D | Analógico esquerdo ou direcional |
-| Mirar | W/S ou ↑/↓ | Ponteiro | Analógico direito ou direcional |
-| Carregar (segurar) e atirar (soltar) | Espaço | Botão esquerdo | A ou RT |
-| Cancelar a carga | Q | Botão direito durante a carga | B |
-| Escudo | E ou Shift | Botão direito | X |
-| Próximo trabuco | Tab, ou 1 a 3 | Roda | RB, LB ou Y |
-| Pausa | Esc | Esc | Start |
-| Tela cheia | F11 ou Alt+Enter | — | — |
-| Captura de tela | F2 | — | — |
-| Gravar vídeo (precisa do ffmpeg) | F3 | — | — |
+| | Teclado | Mouse | Gamepad | Toque |
+|---|---|---|---|---|
+| Mover | A/D ou ←/→ | A/D | Analógico esquerdo ou direcional | Setas no canto esquerdo |
+| Mirar | W/S ou ↑/↓ | Ponteiro | Analógico direito ou direcional | Arraste para cima ou para baixo no campo |
+| Carregar (segurar) e atirar (soltar) | Espaço | Botão esquerdo | A ou RT | A pedra no canto direito |
+| Cancelar a carga | Q | Botão direito durante a carga | B | Deslize o dedo para longe da pedra |
+| Escudo | E ou Shift | Botão direito | X | Botão do escudo |
+| Próximo trabuco | Tab, ou 1 a 3 | Roda | RB, LB ou Y | Toque no cartão dele na barra |
+| Pausa | Esc | Esc | Start | Botão abaixo da barra |
+| Tela cheia | F11 ou Alt+Enter | — | — | — |
+| Captura de tela | F2 | — | — | — |
+| Gravar vídeo (precisa do ffmpeg) | F3 | — | — | — |
 
 O teclado é o padrão; mude em **Opções**. Para vencer, derrote o **líder** na torre
 avermelhada (acerte-o, ou derrube a torre embaixo dele) e elimine os arqueiros e trabucos rivais. Você perde se todos os trabucos forem destruídos ou se a paciência do

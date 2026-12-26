@@ -75,7 +75,7 @@ public sealed class QuickBattleScene : Scene
             renderer.Theme.TextDim,
             TextAlign.Center,
             0.7f);
-        ScreenDrawing.DrawFooter(renderer, Text.Get("menu.hint"));
+        ScreenDrawing.DrawFooter(renderer, Services.Hint("menu.hint"));
     }
 
     /// <summary>Creates a battle from the current choices.</summary>

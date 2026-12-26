@@ -21,6 +21,7 @@ flowchart LR
 |---|---|---|
 | `Core/` | Regras, física, inimigos, campanha | Mais nada |
 | `Input/` | Transforma dispositivos em comandos | Core, câmera |
+| `Platform/` | O que muda entre desktop, navegador e Android | MonoGame |
 | `Rendering/` | Câmera, formas, texto, captura | Core |
 | `Scenes/`, `UI/` | Telas e menus | Tudo |
 | `Audio/`, `Localization/`, `Settings/` | Sons, textos, arquivos JSON | Pouco ou nada |
@@ -38,7 +39,7 @@ o mesmo: regras que mudam por um só motivo e são testadas sozinhas.
 
 ## Comandos: todos jogam com as mesmas regras
 
-Teclado, mouse, gamepad, os artilheiros rivais e o engenheiro automático dos testes de balanceamento
+Teclado, mouse, gamepad, toque, os artilheiros rivais e o engenheiro automático dos testes de balanceamento
 produzem um `MachineCommand`:
 
 ```csharp
@@ -50,6 +51,24 @@ public readonly record struct MachineCommand(
 Um comando é um desejo. `Trebuchet.Update` aplica os limites: mover a 95 unidades/s, girar a 55°/s,
 não andar enquanto carrega. O mouse pede um ângulo distante e mesmo assim gira na velocidade do
 teclado, e os trabucos rivais usam exatamente a mesma classe que os seus.
+
+## Um jogo, várias plataformas
+
+`Platform/IGamePlatform.cs` lista tudo o que muda entre os sistemas: onde ficam os saves, se o
+jogo pode fechar, se ele roda em uma janela, quais controles existem. As cenas fazem
+perguntas ("posso sair?") e nunca verificam em que sistema estão.
+
+| Projeto | Classe de plataforma | Saves | Fica de fora |
+|---|---|---|---|
+| `src/TrebucketSiege` | `DesktopPlatform` | Arquivos | — |
+| `src/TrebucketSiege.Web` | `WebPlatform` | `localStorage` do navegador | Capturas, "Sair" |
+| `src/TrebucketSiege.Android` | `AndroidPlatform` | Arquivos do aplicativo | Capturas, opções de janela |
+
+Os projetos web e Android incluem os arquivos do projeto de desktop, em vez de referenciar uma
+biblioteca, porque cada um compila com um pacote diferente do MonoGame.
+
+O toque usa a mesma ordem. `SiegeTouch` transforma dedos em um `SiegeCommand` e não sabe nada de batalhas: um
+arraste pede um ângulo, como faz o mouse, e a máquina continua girando na velocidade dela.
 
 ## Eventos: a batalha fala, os outros escutam
 

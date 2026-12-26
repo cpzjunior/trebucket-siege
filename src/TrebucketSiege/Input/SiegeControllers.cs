@@ -19,6 +19,7 @@ public static class SiegeControllerFactory
     {
         ControlScheme.Mouse => new MouseSiegeController(input, camera),
         ControlScheme.Gamepad => new GamePadSiegeController(input),
+        ControlScheme.Touch => new TouchSiegeController(input),
         _ => new KeyboardSiegeController(input),
     };
 
@@ -155,4 +156,24 @@ public sealed class GamePadSiegeController : ISiegeController
             null,
             _input.Pressed(Buttons.RightShoulder) || _input.Pressed(Buttons.LeftShoulder) || _input.Pressed(Buttons.Y));
     }
+}
+
+/// <summary>Drags on the field and buttons below it. The gestures themselves are in <see cref="SiegeTouch"/>.</summary>
+public sealed class TouchSiegeController : ISiegeController
+{
+    private readonly InputState _input;
+
+    /// <summary>Creates the controller.</summary>
+    /// <param name="input">Shared input snapshot.</param>
+    public TouchSiegeController(InputState input)
+    {
+        _input = input;
+    }
+
+    /// <summary>The fingers; the scene lights up the buttons they hold.</summary>
+    public SiegeTouch Touch { get; } = new();
+
+    /// <inheritdoc />
+    public SiegeCommand GetCommand(IBattleView battle, float seconds) =>
+        Touch.Read(_input.Touches, battle.SelectedIndex, battle.Machines.Count, battle.Selected.Angle);
 }

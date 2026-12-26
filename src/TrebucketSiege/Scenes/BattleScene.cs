@@ -126,14 +126,9 @@ public sealed class BattleScene : Scene
             return;
         }
 
-        if (Input.Pause && _battle.Phase != BattlePhase.Over)
+        if ((Input.Pause || PauseButtonTapped()) && _battle.Phase != BattlePhase.Over)
         {
-            _paused = true;
-
-            // Releasing the button inside the menu would otherwise fire on the way back.
-            _battle.Selected.CancelCharge();
-            _pauseMenu.Select(0);
-            Play(SoundCue.MenuBack);
+            Pause();
             return;
         }
 
@@ -215,6 +210,7 @@ public sealed class BattleScene : Scene
         _effects.DrawTexts(renderer, _camera);
         _hud.Draw(renderer, _battle, _camera);
         DrawMessages(renderer);
+        DrawTouchControls(renderer);
 
         if (_paused)
         {
@@ -222,6 +218,83 @@ public sealed class BattleScene : Scene
             ScreenDrawing.DrawTitle(renderer, Text.Get("pause.title"), 180f);
             _pauseMenu.Draw(renderer);
         }
+    }
+
+    /// <summary>Opens the pause menu, unless the battle is over or already paused.</summary>
+    public void Pause()
+    {
+        if (_paused || _battle.Phase == BattlePhase.Over)
+        {
+            return;
+        }
+
+        _paused = true;
+
+        // Releasing the button inside the menu would otherwise fire on the way back.
+        _battle.Selected.CancelCharge();
+        _pauseMenu.Select(0);
+        Play(SoundCue.MenuBack);
+    }
+
+    /// <summary>True on the frame a finger taps the pause button.</summary>
+    private bool PauseButtonTapped() => Input.Touches.Any(touch => touch.Started && TouchLayout.IsOnPause(touch.Position));
+
+    /// <summary>The buttons below the field, and the pause button.</summary>
+    private void DrawTouchControls(Renderer renderer)
+    {
+        var theme = renderer.Theme;
+        if (Services.Settings.Control == ControlScheme.Touch || Input.UsingTouch)
+        {
+            renderer.FillCircle(TouchLayout.Pause, TouchLayout.PauseRadius, theme.Panel * 0.8f);
+            renderer.FillRect(TouchLayout.Pause.X - 10f, TouchLayout.Pause.Y - 11f, 7f, 22f, theme.Text);
+            renderer.FillRect(TouchLayout.Pause.X + 3f, TouchLayout.Pause.Y - 11f, 7f, 22f, theme.Text);
+        }
+
+        if (_controller is not TouchSiegeController { Touch: { } touch } || _battle.Phase == BattlePhase.Over)
+        {
+            return;
+        }
+
+        var machine = _battle.Selected;
+        DrawMoveButton(renderer, TouchLayout.MoveLeft, -1f, touch.Move < 0f);
+        DrawMoveButton(renderer, TouchLayout.MoveRight, 1f, touch.Move > 0f);
+
+        DrawDisc(renderer, TouchLayout.Shield, TouchLayout.ShieldRadius, machine.ShieldUp);
+        var wood = machine.Shield < Trebuchet.MinShieldToRaise && !machine.ShieldUp ? theme.TextDim * 0.4f : new Color(206, 160, 96);
+        var top = TouchLayout.Shield - new Vector2(0f, 22f);
+        renderer.FillRect(top.X - 18f, top.Y, 36f, 24f, wood);
+        for (var i = 0; i < 20; i++)
+        {
+            renderer.FillRect(top.X - 18f + i * 0.9f, top.Y + 24f + i, 36f - i * 1.8f, 1.5f, wood);
+        }
+
+        DrawDisc(renderer, TouchLayout.Fire, TouchLayout.FireRadius, touch.IsFireHeld);
+        renderer.FillCircle(TouchLayout.Fire, 26f, machine.IsReady ? new Color(214, 208, 196) : theme.TextDim * 0.4f);
+    }
+
+    private static void DrawMoveButton(Renderer renderer, Vector2 center, float side, bool isHeld)
+    {
+        DrawDisc(renderer, center, TouchLayout.MoveRadius, isHeld);
+        for (var i = 0; i < 24; i++)
+        {
+            renderer.FillRect(center.X + side * (14f - i) - 1f, center.Y - i * 0.85f, 1.5f, i * 1.7f, renderer.Theme.Text);
+        }
+    }
+
+    /// <summary>The body of a button; a light edge says that a finger holds it.</summary>
+    private static void DrawDisc(Renderer renderer, Vector2 center, float radius, bool isHeld)
+    {
+        renderer.FillCircle(center, radius, isHeld ? renderer.Theme.Accent : renderer.Theme.Text * 0.55f);
+        renderer.FillCircle(center, radius - 3f, renderer.Theme.Panel);
+    }
+
+    /// <summary>One line over the power bar; with touch it shrinks to stay between the buttons.</summary>
+    private void DrawHelpLine(Renderer renderer, string text, Color color)
+    {
+        var scale = Services.Settings.Control == ControlScheme.Touch
+            ? MathF.Min(0.6f, 700f / renderer.UiFont.MeasureString(text).X)
+            : 0.6f;
+        renderer.DrawText(renderer.UiFont, text, new Vector2(640f, 628f + (0.6f - scale) * renderer.UiFont.LineSpacing / 2f), color, TextAlign.Center, scale);
     }
 
     /// <summary>Subscribes until the scene is left.</summary>
@@ -561,12 +634,12 @@ public sealed class BattleScene : Scene
         {
             // Shown exactly when it is useful, right above the power bar.
             renderer.FillRect(280f, 626f, 720f, 24f, theme.Panel * 0.8f);
-            renderer.DrawText(renderer.UiFont, Text.Get(CancelHelpKey(Services.Settings.Control)), new Vector2(640f, 628f), theme.Accent, TextAlign.Center, 0.6f);
+            DrawHelpLine(renderer, Text.Get(CancelHelpKey(Services.Settings.Control)), theme.Accent);
         }
         else if (_battle.Phase == BattlePhase.Fighting && _battle.Time < HelpSeconds)
         {
             renderer.FillRect(0f, 626f, renderer.Width, 24f, theme.Panel * 0.7f);
-            renderer.DrawText(renderer.UiFont, Text.Get(ControlHelpKey(Services.Settings.Control)), new Vector2(640f, 628f), theme.Text, TextAlign.Center, 0.6f);
+            DrawHelpLine(renderer, Text.Get(ControlHelpKey(Services.Settings.Control)), theme.Text);
         }
 
         if (GameInfo.IsDebugBuild)
